@@ -285,7 +285,7 @@ func urlBase(urlPath, reqPath string, f *fn.FNode) string {
 			rel = rel[extra:]
 		}
 		k := len(rel)
-		if f.Type != "dir" {
+		if !isDirType(f.Type) {
 			k-- // the file name
 		}
 		if k >= 0 && k <= len(urlSegs) {
@@ -295,10 +295,17 @@ func urlBase(urlPath, reqPath string, f *fn.FNode) string {
 
 	// The node path cannot be mapped onto the URL (an SVN node): take the
 	// URL's own directory.
-	if f.Type == "dir" || strings.HasSuffix(urlPath, "/") || len(urlSegs) == 0 {
+	if isDirType(f.Type) || strings.HasSuffix(urlPath, "/") || len(urlSegs) == 0 {
 		return joinBase(urlSegs)
 	}
 	return joinBase(urlSegs[:len(urlSegs)-1])
+}
+
+// isDirType reports whether a node of type t is a directory. An SVN directory
+// with a readme.* or index.* is typed after that file with "_dir" appended
+// (document_dir, data_dir) and keeps the directory's path.
+func isDirType(t string) bool {
+	return t == "dir" || strings.HasSuffix(t, "_dir")
 }
 
 func joinBase(segs []string) string {

@@ -27,6 +27,10 @@ func TestURLBase(t *testing.T) {
 		// SVN: Root becomes the repository, Path is relative to it.
 		{"svn file", "/repo/trunk/file.md", "/repo/trunk/file.md", fn.FNode{Root: "/srv/repo", Path: "/trunk/file.md", Type: "document"}, "/repo/trunk/"},
 		{"svn dir", "/repo/trunk/", "/repo/trunk", fn.FNode{Root: "/srv/repo", Path: "/trunk", Type: "dir"}, "/repo/trunk/"},
+		{"svn dir no slash", "/repo/trunk", "/repo/trunk", fn.FNode{Root: "/srv/repo", Path: "/trunk", Type: "dir"}, "/repo/trunk/"},
+		// SVN directory with a readme.*: typed document_dir, Path stays the directory.
+		{"svn readme dir", "/repo/trunk/methods", "/repo/trunk/methods", fn.FNode{Root: "/srv/repo", Path: "/methods", Type: "document_dir"}, "/repo/trunk/methods/"},
+		{"svn readme dir slash", "/repo/trunk/methods/", "/repo/trunk/methods", fn.FNode{Root: "/srv/repo", Path: "/methods", Type: "document_dir"}, "/repo/trunk/methods/"},
 	}
 	for _, c := range cases {
 		f := c.f
