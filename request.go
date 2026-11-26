@@ -356,8 +356,11 @@ func (r *Request) Process(srv *Server) error {
 
 			tp := r.HttpRequest.FormValue("t")
 			if tp == "" {
-				if strings.HasSuffix(r.File.Path, "readme.md") {
-					tp = "readme"
+				if strings.HasSuffix(strings.ToLower(r.File.Path), "readme.md") {
+					// On a plain file system a directory with a readme comes
+					// back as a 'document' at .../readme.md; it still needs
+					// its listing, as SVN directories get with document_dir.
+					tp = "document_dir"
 				} else {
 					tp = r.File.Type
 				}
