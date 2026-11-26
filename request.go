@@ -249,27 +249,73 @@ func (r *Request) Get() error {
 	}
 
 	// Set R.urlbase (for setting <base href="$R.urlbase"> allowing relative URLs)
-	base := r.HttpRequest.URL.Path
-	// log.Printf("URL.Path: %s\n", base)
-
-	if r.File.Type != "dir" && strings.HasPrefix(r.File.Path, r.File.Root) {
-		base = filepath.Dir(r.File.Path[len(r.File.Root):])
-	}
-	base = strings.ReplaceAll(base, "\\", "/")
-	if len(base) > 1 && base[len(base)-1] != '/' {
-		base += "/"
-	}
-
-	// log.Printf("URL.Path (3): %s\n", base)
-
 	data := r.Context.Node("R")
-	data.Set("urlbase", base)
+	data.Set("urlbase", urlBase(r.HttpRequest.URL.Path, r.Path, r.File))
 
 	// Add parameters found in the file path (_token)
 	for k, v := range r.File.Params {
 		data.Set(k, v)
 	}
 	return nil
+}
+
+// urlBase returns the directory of the current URL, with a trailing slash, for
+// <base href="$R.urlbase">: the URL itself when it names a directory, the
+// URL's directory when it names a file.
+//
+// It is built from the URL, never from the filesystem path. The two differ: a
+// wildcard directory matches /item/123/ with item/_id/, a multihost tree puts
+// the host name in front, and an SVN node carries a repository-relative path
+// under a different root. The resolved file only says how many URL segments
+// make up its directory. That also keeps the base on the file's directory
+// when the URL continues into it (/docs/guide/chapter2 is a section of
+// docs/guide.md: the base is /docs/, so a link to img.png in the document
+// works from any section).
+//
+// reqPath is the cleaned request path given to Get; in multihost mode it has
+// the host prepended, which urlPath does not.
+func urlBase(urlPath, reqPath string, f *fn.FNode) string {
+
+	urlSegs := urlParts(urlPath)
+
+	if strings.HasPrefix(f.Path, f.Root) {
+		rel := urlParts(filepath.ToSlash(f.Path[len(f.Root):]))
+		// Drop the segments reqPath has in front of the URL (the host).
+		if extra := len(urlParts(reqPath)) - len(urlSegs); extra > 0 && extra <= len(rel) {
+			rel = rel[extra:]
+		}
+		k := len(rel)
+		if f.Type != "dir" {
+			k-- // the file name
+		}
+		if k >= 0 && k <= len(urlSegs) {
+			return joinBase(urlSegs[:k])
+		}
+	}
+
+	// The node path cannot be mapped onto the URL (an SVN node): take the
+	// URL's own directory.
+	if f.Type == "dir" || strings.HasSuffix(urlPath, "/") || len(urlSegs) == 0 {
+		return joinBase(urlSegs)
+	}
+	return joinBase(urlSegs[:len(urlSegs)-1])
+}
+
+func joinBase(segs []string) string {
+	if len(segs) == 0 {
+		return "/"
+	}
+	return "/" + strings.Join(segs, "/") + "/"
+}
+
+func urlParts(p string) []string {
+	var pp []string
+	for _, s := range strings.Split(p, "/") {
+		if s != "" && s != "." {
+			pp = append(pp, s)
+		}
+	}
+	return pp
 }
 
 // Process processes templates, remaining path fragments and sets mime the type
