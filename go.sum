@@ -31,10 +31,8 @@ github.com/richardlehane/msoleps v1.0.6 h1:9BvkpjvD+iUBalUY4esMwv6uBkfOip/Lzvd93
 github.com/richardlehane/msoleps v1.0.6/go.mod h1:BWev5JBpU9Ko2WAgmZEuiz4/u3ZYTKbjLycmwiWUfWg=
 github.com/rveen/electronics v0.0.0-20261105101525-c8252714aee9 h1:1wsU1f1JjK5wXqnvp6ODfacJxigGSzUnezw4+ZLt8Mc=
 github.com/rveen/electronics v0.0.0-20261105101525-c8252714aee9/go.mod h1:uTul/RCJsio4xAu79YH0JXq9qtlHk7f33D4YMVqsfXg=
-github.com/rveen/golib v0.0.0-20261113162322-56fc9475210b h1:QNfuxVy5ZDYaPjIQRhx0e+bqh8pVD5w0e1EUBdsE48c=
-github.com/rveen/golib v0.0.0-20261113162322-56fc9475210b/go.mod h1:C6yvVEiKN6QPP7Jhw/6vjE7EjWyA2vy/OsCzLeBoCKM=
-github.com/rveen/golib v0.0.0-20261126120123-20e401b17909 h1:EP6ZQ0D+ZY8/n2mLwRf/OwGaNH+UdFx4DaD7tJ1XiHE=
-github.com/rveen/golib v0.0.0-20261126120123-20e401b17909/go.mod h1:C6yvVEiKN6QPP7Jhw/6vjE7EjWyA2vy/OsCzLeBoCKM=
+github.com/rveen/golib v0.0.0-20261130100516-16b04f9fbd3b h1:zFUTBqdQKYGv6O7Pzff4hiwoMEfKkILXoXswuHvy/Xk=
+github.com/rveen/golib v0.0.0-20261130100516-16b04f9fbd3b/go.mod h1:C6yvVEiKN6QPP7Jhw/6vjE7EjWyA2vy/OsCzLeBoCKM=
 github.com/rveen/margaid v0.0.0-20260526073250-2471c92c43ba h1:sREJeU9WZxNg45DtCym6EyHpwhwLd5WoR/2CpGtmceg=
 github.com/rveen/margaid v0.0.0-20260526073250-2471c92c43ba/go.mod h1:Y253vQ9CxwJtA92o/LG/G0RuCoPjYnaGth/zlQ4rcfU=
 github.com/rveen/ogdl/v2 v2.3.0 h1:75e+bveNS+d/HfcVwCAVfoxC9a3tVa7c5r51yFq/lNI=

@@ -7,7 +7,7 @@ require (
 	github.com/chmike/securecookie v1.3.5
 	github.com/fsnotify/fsnotify v1.10.1
 	github.com/rveen/electronics v0.0.0-20261105101525-c8252714aee9
-	github.com/rveen/golib v0.0.0-20261126120123-20e401b17909
+	github.com/rveen/golib v0.0.0-20261130100516-16b04f9fbd3b
 	github.com/rveen/ogdl/v2 v2.3.0
 )
 

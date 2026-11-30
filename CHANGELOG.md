@@ -6,6 +6,37 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking for templates that use `sql`.** The `sql` context object is now
+  a `*gosql.Conns` (golib): named connection pools defined in the `sql`
+  section of `.conf/config.ogdl`, opened on first use and shared by all
+  requests. It used to be a single `gosql.Db` shared by all requests, whose
+  `Open` closed and replaced the connection with no lock, so concurrent
+  requests could query a closed connection or one opened by another page.
+
+  ```
+  sql
+    timeout 5s
+    mahle
+      driver mysql
+      dsn "user:password@tcp(localhost:3306)/mahle"
+      write
+        AltiumComponents
+        PartNotes
+  ```
+
+  Templates drop `$sql.Open(...)`, name the connection in each call and pass
+  values for `?` placeholders instead of pasting them into the SQL:
+  `$(q=sql.Query2("mahle", "select * from T where Code = ?", R.code))`.
+  `Query`, `Query1` and `Query2` keep their result shapes; each query is
+  bounded by `timeout` (default 10s).
+
+  `$sql.Exec("mahle", R)` passes all values as placeholders, accepts only
+  tables in the connection's `write` list and plain column names, and
+  replaces the form field `where` by `wk` (key column) and `wv` (its value).
+  A form that still sends `where` is refused.
+
 ## [3.0.1] - 2026-11-18
 
 ### Fixed
