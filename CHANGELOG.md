@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- `hooks/pcbviewer`: KiCad and Altium boards and projects are served as PCB
+  viewer pages (github.com/rveen/edesign-viewer), made on the first request
+  and kept in a page cache; enabled in `gserver/main.go`. See README,
+  "Request interceptors".
+
 ### Changed
 
 - **Breaking for templates that use `sql`.** The `sql` context object is now

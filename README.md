@@ -319,6 +319,34 @@ file resolution, after the login check. They are enabled by a blank import in
   `?m=raw` returns the source. The math font is served at
   `/.nomo/stix-two-math-subset.woff2`, its licence at `/.nomo/OFL.txt`. Links
   must carry the `.nomo` extension; an extensionless path is not intercepted.
+- `hooks/pcbviewer` (this module; it brings in `github.com/rveen/edesign-viewer`)
+  — a KiCad or Altium board (`.kicad_pcb`, `.PcbDoc`) or project
+  (`.kicad_pro`, `.PrjPcb`) is served as the board's PCB viewer page: one
+  self-contained HTML page with 2D and 3D views, parts, nets, the schematic
+  and the variants. Pages are made on the first request (a few seconds for a
+  large board; at most `builds` at once) and kept in `.pcbviewer-cache/`
+  with the list of files each was made from, so a page is made again only
+  when one of them changed. A project with several boards lists them to
+  choose from. `?m=raw` returns the file itself, `?m=download` the page as a
+  file. Files in a bare SVN repository inside the site are read at its
+  latest revision. Raise the server's `timeout` for large boards: the first
+  request waits for the page. Settings, all optional:
+
+  ```
+  pcbviewer
+    cache .pcbviewer-cache
+    cache_size 2G
+    builds 2
+    mesh_cache /var/lib/gserver/meshes
+    brand Name
+    brands .conf/brands
+  ```
+
+  3D models show as blocks until their meshes are in the mesh cache
+  (`meshstep`, in edesign-viewer, needs Node.js). edesign-viewer is a
+  private repository: building gserver needs access to it, e.g.
+  `GOPRIVATE=github.com/rveen/edesign-viewer` and git over SSH
+  (`git config --global url.git@github.com:.insteadOf https://github.com/`).
 
 ## Markdown processor ($MD())
 
