@@ -19,6 +19,12 @@
 //	  cache_size 2G               bytes kept at most (K, M, G)
 //	  builds 2                    pages made at once at most
 //	  mesh_cache /path            the 3D meshes (default: edesign-viewer's)
+//	  mesh on                     mesh the 3D models pages lack, in the
+//	                              background (Node.js and occt-import-js;
+//	                              "off": they show as blocks until meshstep
+//	                              has made their meshes)
+//	  node_modules /path          where occt-import-js is (default: where
+//	                              meshstep looks: NODE_PATH, npm's global)
 //	  brand Name                  the header's logo ("none": no logo)
 //	  brands .conf/brands         where the brands are
 package pcbviewer
@@ -144,6 +150,17 @@ func setup(root string) (*web.Server, error) {
 					cfg.Builds, err = strconv.Atoi(val)
 				case "mesh_cache":
 					cfg.MeshCache = inRoot(root, val)
+				case "mesh":
+					switch strings.ToLower(val) {
+					case "on":
+						cfg.NoMesh = false
+					case "off":
+						cfg.NoMesh = true
+					default:
+						err = errors.New(`"on" or "off"`)
+					}
+				case "node_modules":
+					cfg.NodeModules = inRoot(root, val)
 				case "brand":
 					brand = val
 				case "brands":

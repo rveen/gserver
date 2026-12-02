@@ -338,12 +338,17 @@ file resolution, after the login check. They are enabled by a blank import in
     cache_size 2G
     builds 2
     mesh_cache /var/lib/gserver/meshes
+    mesh on
+    node_modules /usr/lib/node_modules
     brand Name
     brands .conf/brands
   ```
 
-  3D models show as blocks until their meshes are in the mesh cache
-  (`meshstep`, in edesign-viewer, needs Node.js). edesign-viewer is a
+  The 3D models a page lacks are meshed in the background, one batch at a
+  time, with Node.js and occt-import-js 0.0.23 (`npm install -g
+  occt-import-js@0.0.23`); the page shows them as blocks, with a note to
+  reload, until then. `mesh off` leaves that to `meshstep` (edesign-viewer).
+  What a page is missing shows in a notice on it. edesign-viewer is a
   private repository: building gserver needs access to it, e.g.
   `GOPRIVATE=github.com/rveen/edesign-viewer` and git over SSH
   (`git config --global url.git@github.com:.insteadOf https://github.com/`).

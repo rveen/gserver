@@ -10,8 +10,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - `hooks/pcbviewer`: KiCad and Altium boards and projects are served as PCB
   viewer pages (github.com/rveen/edesign-viewer), made on the first request
-  and kept in a page cache; enabled in `gserver/main.go`. See README,
-  "Request interceptors".
+  and kept in a page cache; the 3D models a page lacks are meshed in the
+  background (Node.js), and what a page is missing shows in a notice on it.
+  Enabled in `gserver/main.go`. See README, "Request interceptors".
 
 ### Changed
 

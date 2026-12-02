@@ -44,6 +44,15 @@ func pcbRoot(t *testing.T) string {
 			}
 		}
 	}
+	// no meshing (Node.js) in these tests, and a mesh cache of their own
+	conf := filepath.Join(root, ".conf")
+	if err := os.MkdirAll(conf, 0755); err != nil {
+		t.Fatal(err)
+	}
+	cfg := "pcbviewer\n  mesh off\n  mesh_cache " + t.TempDir() + "\n  builds 1\n"
+	if err := os.WriteFile(filepath.Join(conf, "config.ogdl"), []byte(cfg), 0644); err != nil {
+		t.Fatal(err)
+	}
 	return root
 }
 
@@ -54,6 +63,10 @@ func TestPcbViewerPage(t *testing.T) {
 	w := do(h, "/kicad/interf_u.kicad_pcb")
 	if w.Code != 200 || !strings.Contains(w.Body.String(), "<title>interf_u</title>") {
 		t.Fatalf("the page: got %d %.200q", w.Code, w.Body.String())
+	}
+	// the settings were read: meshing is off, and the page says so
+	if !strings.Contains(w.Body.String(), "meshing is off on this server") {
+		t.Error("the page has no note on its missing meshes")
 	}
 	if _, err := os.Stat(filepath.Join(root, ".pcbviewer-cache")); err != nil {
 		t.Errorf("no page cache in the site: %v", err)
