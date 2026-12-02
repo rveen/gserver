@@ -7,7 +7,8 @@
 // It registers a golib/fn/httphook interceptor. A request for a
 // .kicad_pcb, .PcbDoc, .kicad_pro or .PrjPcb is answered with the page of
 // its board (see edesign-viewer/web); one for a schematic sheet
-// (.kicad_sch, .SchDoc) is redirected to its board's page, at the sheet.
+// (.kicad_sch, .SchDoc) is redirected to its board's page, at the sheet;
+// without a board, the schematic is shown alone, in the same viewer.
 // ?m=raw still returns the file, as gserver serves it. Files in a bare SVN repository inside the site are
 // read at its latest revision; a path with a revision (@) is left to
 // gserver.

@@ -12,7 +12,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   viewer pages (github.com/rveen/edesign-viewer), made on the first request
   and kept in a page cache; the 3D models a page lacks are meshed in the
   background (Node.js), and what a page is missing shows in a notice on it.
-  A schematic sheet opens its board's page at that sheet.
+  A schematic sheet opens its board's page at that sheet; a project or
+  sheet without a board, a page of its schematic alone.
   Enabled in `gserver/main.go`. See README, "Request interceptors".
 
 ### Changed
