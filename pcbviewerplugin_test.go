@@ -79,6 +79,10 @@ func TestPcbViewerPage(t *testing.T) {
 	if w2.Code != 304 {
 		t.Errorf("the project, revalidated: got %d, want 304", w2.Code)
 	}
+	// the schematic: the board's page, at its sheet
+	if w := do(h, "/kicad/interf_u.kicad_sch"); w.Code != 302 || w.Header().Get("Location") != "/kicad/interf_u.kicad_pcb#sch=1" {
+		t.Errorf("the schematic: got %d %q", w.Code, w.Header().Get("Location"))
+	}
 }
 
 func TestPcbViewerRawIsTheFile(t *testing.T) {

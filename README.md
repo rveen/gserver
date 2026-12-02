@@ -326,8 +326,10 @@ file resolution, after the login check. They are enabled by a blank import in
   and the variants. Pages are made on the first request (a few seconds for a
   large board; at most `builds` at once) and kept in `.pcbviewer-cache/`
   with the list of files each was made from, so a page is made again only
-  when one of them changed. A project with several boards lists them to
-  choose from. `?m=raw` returns the file itself, `?m=download` the page as a
+  when one of them changed. A schematic sheet (`.kicad_sch`, `.SchDoc`) is
+  redirected to its board's page, open at that sheet (`#sch=N`); a sheet
+  with no board is served as a file for now. A project with several boards
+  lists them to choose from. `?m=raw` returns the file itself, `?m=download` the page as a
   file. Files in a bare SVN repository inside the site are read at its
   latest revision. Raise the server's `timeout` for large boards: the first
   request waits for the page. Settings, all optional:

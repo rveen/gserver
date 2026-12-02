@@ -6,8 +6,9 @@
 //
 // It registers a golib/fn/httphook interceptor. A request for a
 // .kicad_pcb, .PcbDoc, .kicad_pro or .PrjPcb is answered with the page of
-// its board (see edesign-viewer/web); ?m=raw still returns the file, as
-// gserver serves it. Files in a bare SVN repository inside the site are
+// its board (see edesign-viewer/web); one for a schematic sheet
+// (.kicad_sch, .SchDoc) is redirected to its board's page, at the sheet.
+// ?m=raw still returns the file, as gserver serves it. Files in a bare SVN repository inside the site are
 // read at its latest revision; a path with a revision (@) is left to
 // gserver.
 //
@@ -68,7 +69,7 @@ func serve(root *fn.FNode, w http.ResponseWriter, rh *http.Request, reqPath stri
 		return false
 	}
 	switch strings.ToLower(path.Ext(rh.URL.Path)) {
-	case ".kicad_pcb", ".pcbdoc", ".kicad_pro", ".prjpcb":
+	case ".kicad_pcb", ".pcbdoc", ".kicad_pro", ".prjpcb", ".kicad_sch", ".schdoc":
 	default:
 		return false
 	}
