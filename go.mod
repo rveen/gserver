@@ -1,13 +1,13 @@
 module github.com/rveen/gserver/v3
 
-go 1.25.3
+go 1.26.0
 
 require (
 	github.com/abbot/go-http-auth v0.4.1-0.20230310155302-b2a0e3997b9a
 	github.com/chmike/securecookie v1.3.5
 	github.com/fsnotify/fsnotify v1.10.1
 	github.com/rveen/electronics v0.0.0-20261105101525-c8252714aee9
-	github.com/rveen/golib v0.0.0-20261130100516-16b04f9fbd3b
+	github.com/rveen/golib v0.0.0-20261203154430-be1871064e08
 	github.com/rveen/ogdl/v2 v2.3.0
 	github.com/rveen/pcbviewer v0.0.0-20261203093059-4454a433e670
 )
@@ -21,7 +21,7 @@ require (
 	github.com/klauspost/compress v1.20.5 // indirect
 	github.com/rveen/margaid v0.0.0-20260526073250-2471c92c43ba // indirect
 	github.com/tetratelabs/wazero v1.12.0 // indirect
-	golang.org/x/crypto v0.53.0 // indirect
-	golang.org/x/sys v0.46.0 // indirect
-	golang.org/x/text v0.39.0 // indirect
+	golang.org/x/crypto v0.59.0 // indirect
+	golang.org/x/sys v0.50.0 // indirect
+	golang.org/x/text v0.44.0 // indirect
 )

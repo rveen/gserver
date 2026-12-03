@@ -6,6 +6,7 @@ import (
 	"log"
 	"mime"
 	"net/http"
+	"net/url"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -278,6 +279,19 @@ func urlBase(urlPath, reqPath string, f *fn.FNode) string {
 
 	urlSegs := urlParts(urlPath)
 
+	// The branches and tags of a Git repository (repo.git/@refs or
+	// repo.git@refs): the base is the repository, so that @branch/ links to
+	// a branch.
+	if f.Type == "refs" && len(urlSegs) > 0 {
+		last := len(urlSegs) - 1
+		if urlSegs[last] == "@refs" {
+			return joinBase(urlSegs[:last])
+		}
+		if repo, ok := strings.CutSuffix(urlSegs[last], "@refs"); ok {
+			return joinBase(append(urlSegs[:last:last], repo))
+		}
+	}
+
 	if strings.HasPrefix(f.Path, f.Root) {
 		rel := urlParts(filepath.ToSlash(f.Path[len(f.Root):]))
 		// Drop the segments reqPath has in front of the URL (the host).
@@ -333,7 +347,8 @@ func (r *Request) Process(srv *Server) error {
 	// templates are taken from the main context, while the content (this
 	// path) is injected into the context so that the template can pick it up.
 
-	// Process 'dir', 'file', 'document', 'data' or 'log'
+	// Process 'dir', 'file', 'document', 'data', 'log' or 'refs' (the
+	// branches and tags of a Git repository)
 	// If !raw:
 	// If file, process .htm and .txt as templates
 	// If dir, document or data, use corresponding template
@@ -348,7 +363,7 @@ func (r *Request) Process(srv *Server) error {
 			r.File.Document.Context = r.Context
 			r.File.Content = []byte(r.File.Document.Html())
 			fallthrough
-		case "dir", "data", "log":
+		case "dir", "data", "log", "refs":
 			// log.Println("r.Process: ", r.File.Type)
 
 			r.Context.Set("path.content", string(r.File.Content))
@@ -375,6 +390,13 @@ func (r *Request) Process(srv *Server) error {
 				// template is a configuration fault worth reporting.
 				if r.File.Type == "dir" {
 					r.File.Content = dirListing(r)
+					r.Mime = "text/html"
+					return nil
+				}
+				// Same for the branches and tags of a Git repository: no
+				// site has a refs template unless it was written for it.
+				if r.File.Type == "refs" {
+					r.File.Content = refsListing(r)
 					r.Mime = "text/html"
 					return nil
 				}
@@ -476,6 +498,58 @@ func dirListing(r *Request) []byte {
 
 			b.WriteString("<tr><td><a href=\"" + html.EscapeString(link) + "\">" +
 				html.EscapeString(label) + "</a></td><td class=\"n\">" + size + "</td></tr>\n")
+		}
+	}
+
+	b.WriteString("</table>\n</body></html>\n")
+
+	return []byte(b.String())
+}
+
+// refsListing renders the branches and tags of a Git repository (fn type
+// "refs") as a plain HTML page, each linking to the repository at that branch
+// or tag. It is used when the site has no refs template.
+func refsListing(r *Request) []byte {
+
+	var b strings.Builder
+
+	base := r.Context.Lookup("R.urlbase").String()
+	if base == "" {
+		base = "/"
+	}
+
+	b.WriteString("<!doctype html>\n<html><head><meta charset=\"utf-8\">\n")
+	b.WriteString("<title>Branches and tags of " + html.EscapeString(base) + "</title>\n")
+	b.WriteString("<style>body{font-family:system-ui,sans-serif;margin:2rem}" +
+		"table{border-collapse:collapse}td{padding:.15rem 1.5rem .15rem 0}" +
+		"td.n{color:#666;font-variant-numeric:tabular-nums}</style>\n")
+	b.WriteString("</head><body>\n<h1>Branches and tags of " + html.EscapeString(base) + "</h1>\n<table>\n")
+
+	if r.File.Data != nil {
+		for _, e := range r.File.Data.Out {
+			name := e.ThisString()
+
+			segs := strings.Split(name, "/")
+			for i, s := range segs {
+				segs[i] = url.PathEscape(s)
+			}
+			link := base + "@" + strings.Join(segs, "/") + "/"
+
+			label := html.EscapeString(name)
+			if e.Lookup("default").String() == "true" {
+				label = "<b>" + label + "</b>"
+			}
+			rev := e.Lookup("revision").String()
+			if len(rev) > 10 {
+				rev = rev[:10]
+			}
+
+			// msg is HTML-escaped by fn.
+			b.WriteString("<tr><td><a href=\"" + html.EscapeString(link) + "\">" + label + "</a></td>" +
+				"<td>" + html.EscapeString(e.Lookup("type").String()) + "</td>" +
+				"<td class=\"n\">" + html.EscapeString(rev) + "</td>" +
+				"<td class=\"n\">" + html.EscapeString(e.Lookup("date").String()) + "</td>" +
+				"<td>" + e.Lookup("msg").String() + "</td></tr>\n")
 		}
 	}
 

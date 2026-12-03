@@ -200,7 +200,7 @@ func (srv *Server) Handlers() Handlers {
 //	/                       Login(Dynamic)
 //
 // On its own, ServeMux answers a path that is not clean (//, /./, /../) with a
-// 301 to its cleaned form; Serve and Run clean the path first, so through them
+// redirect (307 since Go 1.26) to its cleaned form; Serve and Run clean the path first, so through them
 // such a request is served directly (see cleanPath).
 func (srv *Server) Mux() *http.ServeMux {
 	h := srv.Handlers()

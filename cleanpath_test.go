@@ -1,6 +1,7 @@
 package gserver
 
 import (
+	"net/http"
 	"net/http/httptest"
 	"testing"
 )
@@ -51,7 +52,8 @@ func TestMuxAloneRedirectsUncleanPaths(t *testing.T) {
 	r := httptest.NewRequest("GET", "/", nil)
 	r.URL.Path = "//onlyroot.htm"
 	srv.Mux().ServeHTTP(w, r)
-	if w.Code != 301 || w.Header().Get("Location") != "/onlyroot.htm" {
-		t.Errorf("got %d %q, want 301 /onlyroot.htm", w.Code, w.Header().Get("Location"))
+	// ServeMux redirects with 307 since Go 1.26 (301 before).
+	if w.Code != http.StatusTemporaryRedirect || w.Header().Get("Location") != "/onlyroot.htm" {
+		t.Errorf("got %d %q, want 307 /onlyroot.htm", w.Code, w.Header().Get("Location"))
 	}
 }

@@ -8,11 +8,11 @@ import (
 
 // cleanPath serves a request whose path is not clean (//, /./, /../) as if
 // its path were the cleaned one, instead of letting ServeMux answer it with a
-// 301 to the cleaned path.
+// redirect to the cleaned path (307 since Go 1.26, 301 before).
 //
-// The 301 loops behind a reverse proxy that adds the extra slash on every
+// The redirect loops behind a reverse proxy that adds the extra slash on every
 // pass: Apache's `ProxyPass "/projects" "http://localhost:82/projects/"`
-// forwards /projects/rolf as /projects//rolf, the browser follows the 301 to
+// forwards /projects/rolf as /projects//rolf, the browser follows the redirect to
 // /projects/rolf, and the proxy doubles the slash again. gserver v1, with its
 // own router, accepted such paths, so sites behind proxies configured like
 // that worked; this keeps them working.

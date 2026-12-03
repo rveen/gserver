@@ -108,9 +108,10 @@ func TestOpenFromDirectory(t *testing.T) {
 		t.Errorf("GET /prot/secret.htm: got %d -> %q, want 302 -> /login", w.Code, w.Header().Get("Location"))
 	}
 
-	// Paths that are not clean are redirected, not served.
-	if w := get(t, mux, "/a//b"); w.Code != http.StatusMovedPermanently || w.Header().Get("Location") != "/a/b" {
-		t.Errorf("GET /a//b: got %d -> %q, want 301 -> /a/b", w.Code, w.Header().Get("Location"))
+	// Paths that are not clean are redirected (by ServeMux, 307 since Go
+	// 1.26), not served.
+	if w := get(t, mux, "/a//b"); w.Code != http.StatusTemporaryRedirect || w.Header().Get("Location") != "/a/b" {
+		t.Errorf("GET /a//b: got %d -> %q, want 307 -> /a/b", w.Code, w.Header().Get("Location"))
 	}
 
 	// The built-ins, KF's included, are in the context.
