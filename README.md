@@ -162,8 +162,12 @@ unit file.
 The PCB viewer (`hooks/pcbviewer`, see "Request interceptors") writes in two
 places: its page cache, in the site (`.pcbviewer-cache`), and the 3D meshes,
 by default in the gserver user's cache folder
-(`/var/lib/gserver/.cache/edesign-viewer/meshes`; systemd sets `HOME` from the
-user). Both are writable under the unit as it is. A `cache` or `mesh_cache`
+(`/var/lib/gserver/.cache/pcbviewer/meshes`; systemd sets `HOME` from the
+user). A cache made under the old name, `.cache/edesign-viewer/meshes`, is
+still used while `.cache/pcbviewer/meshes` does not exist: move it with
+`sudo mv /var/lib/gserver/.cache/edesign-viewer /var/lib/gserver/.cache/pcbviewer`
+before running meshstep with the new path, or its meshes are left behind.
+Both are writable under the unit as it is. A `cache` or `mesh_cache`
 setting elsewhere needs that path in `ReadWritePaths=`. Meshing runs Node.js:
 do not add `MemoryDenyWriteExecute=` to the unit (Node's JIT needs it off).
 
@@ -362,9 +366,9 @@ file resolution, after the login check. They are enabled by a blank import in
   (`/usr/share/kicad/3dmodels`, which must be installed on the server for
   the models boards take from it), run meshstep as the server's user with
   the server's cache folder:
-  `sudo -u gserver meshstep --cache /var/lib/gserver/.cache/edesign-viewer/meshes /usr/share/kicad/3dmodels`
+  `sudo -u gserver meshstep --cache /var/lib/gserver/.cache/pcbviewer/meshes /usr/share/kicad/3dmodels`
   (or the `mesh_cache` set). Without a systemd unit, gserver's own user's
-  cache folder is the default (`~/.cache/edesign-viewer/meshes`).
+  cache folder is the default (`~/.cache/pcbviewer/meshes`).
   What a page is missing shows in a notice on it. pcbviewer is a
   private repository: building gserver needs access to it, e.g.
   `GOPRIVATE=github.com/rveen/pcbviewer` and git over SSH
