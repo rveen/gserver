@@ -9,7 +9,7 @@ require (
 	github.com/rveen/electronics v0.0.0-20261105101525-c8252714aee9
 	github.com/rveen/golib v0.0.0-20261203154430-be1871064e08
 	github.com/rveen/ogdl/v2 v2.3.0
-	github.com/rveen/pcbviewer v0.0.0-20261203093059-4454a433e670
+	github.com/rveen/pcbviewer v0.0.0-20261203181234-ebffac98b2dd
 )
 
 require (
