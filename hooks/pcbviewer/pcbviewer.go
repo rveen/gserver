@@ -1,12 +1,12 @@
 // Package pcbviewer shows KiCad and Altium boards and projects as viewer
-// pages (github.com/rveen/edesign-viewer), made on the server when one is
+// pages (github.com/rveen/pcbviewer), made on the server when one is
 // clicked and kept in a page cache. Blank import it to enable:
 //
 //	import _ "github.com/rveen/gserver/v3/hooks/pcbviewer"
 //
 // It registers a golib/fn/httphook interceptor. A request for a
 // .kicad_pcb, .PcbDoc, .kicad_pro or .PrjPcb is answered with the page of
-// its board (see edesign-viewer/web); one for a schematic sheet
+// its board (see pcbviewer/web); one for a schematic sheet
 // (.kicad_sch, .SchDoc) is redirected to its board's page, at the sheet;
 // without a board, the schematic is shown alone, in the same viewer.
 // ?m=raw still returns the file, as gserver serves it. Files in a bare SVN repository inside the site are
@@ -20,7 +20,7 @@
 //	  cache .pcbviewer-cache      the page cache, from the site's folder
 //	  cache_size 2G               bytes kept at most (K, M, G)
 //	  builds 2                    pages made at once at most
-//	  mesh_cache /path            the 3D meshes (default: edesign-viewer's)
+//	  mesh_cache /path            the 3D meshes (default: pcbviewer's)
 //	  mesh on                     mesh the 3D models pages lack, in the
 //	                              background (Node.js and occt-import-js;
 //	                              "off": they show as blocks until meshstep
@@ -45,12 +45,12 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/rveen/edesign-viewer/brands"
-	"github.com/rveen/edesign-viewer/vfs"
-	"github.com/rveen/edesign-viewer/web"
 	"github.com/rveen/golib/fn"
 	"github.com/rveen/golib/fn/httphook"
 	"github.com/rveen/ogdl/v2"
+	"github.com/rveen/pcbviewer/brands"
+	"github.com/rveen/pcbviewer/vfs"
+	"github.com/rveen/pcbviewer/web"
 )
 
 func init() { httphook.Register(serve) }

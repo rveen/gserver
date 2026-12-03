@@ -27,8 +27,6 @@ github.com/klauspost/compress v1.20.5/go.mod h1:LUdAzn7YLVvxLpc7y3V1m40wESHTgc14
 github.com/modocache/gover v0.0.0-20171022184752-b58185e213c5/go.mod h1:caMODM3PzxT8aQXRPkAt8xlV/e7d7w8GM5g0fa5F0D8=
 github.com/pkg/browser v0.0.0-20180916011732-0a3d74bf9ce4/go.mod h1:4OwLy04Bl9Ef3GJJCoec+30X3LQs/0/m4HFRt/2LUSA=
 github.com/pmezard/go-difflib v1.0.0/go.mod h1:iKH77koFhYxTK1pcRnkKkqfTogsbg7gZNVY4sRDYZ/4=
-github.com/rveen/edesign-viewer v0.0.0-20261203080154-7dc3d26de3f4 h1:4oy2bOCR3jR/OPGcuXNWQjhHkra5t/I7Uqn0haWuJkY=
-github.com/rveen/edesign-viewer v0.0.0-20261203080154-7dc3d26de3f4/go.mod h1:1AR/0Hrm3Kb8xiyhWe2OTeV7JgHLXt82kP9/Pq77Uuo=
 github.com/rveen/electronics v0.0.0-20261105101525-c8252714aee9 h1:1wsU1f1JjK5wXqnvp6ODfacJxigGSzUnezw4+ZLt8Mc=
 github.com/rveen/electronics v0.0.0-20261105101525-c8252714aee9/go.mod h1:uTul/RCJsio4xAu79YH0JXq9qtlHk7f33D4YMVqsfXg=
 github.com/rveen/golib v0.0.0-20261130100516-16b04f9fbd3b h1:zFUTBqdQKYGv6O7Pzff4hiwoMEfKkILXoXswuHvy/Xk=
@@ -37,6 +35,8 @@ github.com/rveen/margaid v0.0.0-20260526073250-2471c92c43ba h1:sREJeU9WZxNg45DtC
 github.com/rveen/margaid v0.0.0-20260526073250-2471c92c43ba/go.mod h1:Y253vQ9CxwJtA92o/LG/G0RuCoPjYnaGth/zlQ4rcfU=
 github.com/rveen/ogdl/v2 v2.3.0 h1:75e+bveNS+d/HfcVwCAVfoxC9a3tVa7c5r51yFq/lNI=
 github.com/rveen/ogdl/v2 v2.3.0/go.mod h1:RI+l3mAYsKm5dUZ9teQDbEOJDfG5YwInNSFWrqaKp4A=
+github.com/rveen/pcbviewer v0.0.0-20261203093059-4454a433e670 h1:GbX1Fq2nA5hQ/23hCfBHh43MTuo6zTlEKP4PR0MkKII=
+github.com/rveen/pcbviewer v0.0.0-20261203093059-4454a433e670/go.mod h1:0D6bRjIoDosb8agK6F0ChqLWPF43r1FlY7uvohGRlRo=
 github.com/stretchr/objx v0.1.0/go.mod h1:HFkY916IF+rwdDfMAkV7OtwuqBVzrE8GR6GFx+wExME=
 github.com/stretchr/testify v1.7.0/go.mod h1:6Fq8oRcR53rry900zMqJjRRixrwX3KX962/h/Wwjteg=
 github.com/tetratelabs/wazero v1.12.0 h1:DuWcpNu/FzgEXgGBDp8J1Spc+CWOvvtvVyjKlaZopYU=

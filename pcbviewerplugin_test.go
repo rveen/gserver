@@ -13,7 +13,7 @@ import (
 	_ "github.com/rveen/gserver/v3/hooks/pcbviewer"
 )
 
-// A KiCad demo board, from edesign-viewer's corpus (not in git): the tests
+// A KiCad demo board, from edesign's corpus (not in git): the tests
 // skip without it.
 const pcbDemo = "/files/go/src/github.com/rveen/edesign/corpus/demos/interf_u"
 

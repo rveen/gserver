@@ -325,7 +325,7 @@ file resolution, after the login check. They are enabled by a blank import in
   `?m=raw` returns the source. The math font is served at
   `/.nomo/stix-two-math-subset.woff2`, its licence at `/.nomo/OFL.txt`. Links
   must carry the `.nomo` extension; an extensionless path is not intercepted.
-- `hooks/pcbviewer` (this module; it brings in `github.com/rveen/edesign-viewer`)
+- `hooks/pcbviewer` (this module; it brings in `github.com/rveen/pcbviewer`)
   — a KiCad or Altium board (`.kicad_pcb`, `.PcbDoc`) or project
   (`.kicad_pro`, `.PrjPcb`) is served as the board's PCB viewer page: one
   self-contained HTML page with 2D and 3D views, parts, nets, the schematic
@@ -357,7 +357,7 @@ file resolution, after the login check. They are enabled by a blank import in
   The 3D models a page lacks are meshed in the background, one batch at a
   time, with Node.js and occt-import-js 0.0.23 (`npm install -g
   occt-import-js@0.0.23`); the page shows them as blocks, with a note to
-  reload, until then. `mesh off` leaves that to `meshstep` (edesign-viewer).
+  reload, until then. `mesh off` leaves that to `meshstep` (pcbviewer).
   To fill the mesh cache ahead of time, e.g. with the whole KiCad library
   (`/usr/share/kicad/3dmodels`, which must be installed on the server for
   the models boards take from it), run meshstep as the server's user with
@@ -365,9 +365,9 @@ file resolution, after the login check. They are enabled by a blank import in
   `sudo -u gserver meshstep --cache /var/lib/gserver/.cache/edesign-viewer/meshes /usr/share/kicad/3dmodels`
   (or the `mesh_cache` set). Without a systemd unit, gserver's own user's
   cache folder is the default (`~/.cache/edesign-viewer/meshes`).
-  What a page is missing shows in a notice on it. edesign-viewer is a
+  What a page is missing shows in a notice on it. pcbviewer is a
   private repository: building gserver needs access to it, e.g.
-  `GOPRIVATE=github.com/rveen/edesign-viewer` and git over SSH
+  `GOPRIVATE=github.com/rveen/pcbviewer` and git over SSH
   (`git config --global url.git@github.com:.insteadOf https://github.com/`).
 
 ## Markdown processor ($MD())
