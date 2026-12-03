@@ -27,8 +27,8 @@ github.com/klauspost/compress v1.20.5/go.mod h1:LUdAzn7YLVvxLpc7y3V1m40wESHTgc14
 github.com/modocache/gover v0.0.0-20171022184752-b58185e213c5/go.mod h1:caMODM3PzxT8aQXRPkAt8xlV/e7d7w8GM5g0fa5F0D8=
 github.com/pkg/browser v0.0.0-20180916011732-0a3d74bf9ce4/go.mod h1:4OwLy04Bl9Ef3GJJCoec+30X3LQs/0/m4HFRt/2LUSA=
 github.com/pmezard/go-difflib v1.0.0/go.mod h1:iKH77koFhYxTK1pcRnkKkqfTogsbg7gZNVY4sRDYZ/4=
-github.com/rveen/edesign-viewer v0.0.0-20261202165459-d4c7147bd7dd h1:JPfyW3Q/UFmRyCpO4jJpOBxaUgLoOVRx0ue8/99TsBM=
-github.com/rveen/edesign-viewer v0.0.0-20261202165459-d4c7147bd7dd/go.mod h1:1AR/0Hrm3Kb8xiyhWe2OTeV7JgHLXt82kP9/Pq77Uuo=
+github.com/rveen/edesign-viewer v0.0.0-20261203071650-a2cda9779b4a h1:XoBSXH12q7D4NkqQqrB94qTlLh2lAQhMZF18IcZsuN0=
+github.com/rveen/edesign-viewer v0.0.0-20261203071650-a2cda9779b4a/go.mod h1:1AR/0Hrm3Kb8xiyhWe2OTeV7JgHLXt82kP9/Pq77Uuo=
 github.com/rveen/electronics v0.0.0-20261105101525-c8252714aee9 h1:1wsU1f1JjK5wXqnvp6ODfacJxigGSzUnezw4+ZLt8Mc=
 github.com/rveen/electronics v0.0.0-20261105101525-c8252714aee9/go.mod h1:uTul/RCJsio4xAu79YH0JXq9qtlHk7f33D4YMVqsfXg=
 github.com/rveen/golib v0.0.0-20261130100516-16b04f9fbd3b h1:zFUTBqdQKYGv6O7Pzff4hiwoMEfKkILXoXswuHvy/Xk=
