@@ -159,6 +159,14 @@ repositories outside the site directory), add those paths to `ReadWritePaths=`,
 preferably in an override (`systemctl edit gserver@mysite`) rather than in the
 unit file.
 
+The PCB viewer (`hooks/pcbviewer`, see "Request interceptors") writes in two
+places: its page cache, in the site (`.pcbviewer-cache`), and the 3D meshes,
+by default in the gserver user's cache folder
+(`/var/lib/gserver/.cache/edesign-viewer/meshes`; systemd sets `HOME` from the
+user). Both are writable under the unit as it is. A `cache` or `mesh_cache`
+setting elsewhere needs that path in `ReadWritePaths=`. Meshing runs Node.js:
+do not add `MemoryDenyWriteExecute=` to the unit (Node's JIT needs it off).
+
 The unit needs systemd 232 or later (e.g. SUSE Linux Enterprise 15, RHEL 8,
 Debian 10, Ubuntu 18.04). Things to check on the target machine:
 
@@ -329,7 +337,8 @@ file resolution, after the login check. They are enabled by a blank import in
   or sheet with no board gets a page of its schematic alone, in the same
   viewer. A project with several boards
   lists them to choose from. `?m=raw` returns the file itself, `?m=download` the page as a
-  file. Files in a bare SVN repository inside the site are read at its
+  file. The site's templates link a design file by its own name (the page),
+  and add `?m=raw` for a download link. Files in a bare SVN repository inside the site are read at its
   latest revision. Raise the server's `timeout` for large boards: the first
   request waits for the page. Settings, all optional:
 
@@ -349,6 +358,13 @@ file resolution, after the login check. They are enabled by a blank import in
   time, with Node.js and occt-import-js 0.0.23 (`npm install -g
   occt-import-js@0.0.23`); the page shows them as blocks, with a note to
   reload, until then. `mesh off` leaves that to `meshstep` (edesign-viewer).
+  To fill the mesh cache ahead of time, e.g. with the whole KiCad library
+  (`/usr/share/kicad/3dmodels`, which must be installed on the server for
+  the models boards take from it), run meshstep as the server's user with
+  the server's cache folder:
+  `sudo -u gserver meshstep --cache /var/lib/gserver/.cache/edesign-viewer/meshes /usr/share/kicad/3dmodels`
+  (or the `mesh_cache` set). Without a systemd unit, gserver's own user's
+  cache folder is the default (`~/.cache/edesign-viewer/meshes`).
   What a page is missing shows in a notice on it. edesign-viewer is a
   private repository: building gserver needs access to it, e.g.
   `GOPRIVATE=github.com/rveen/edesign-viewer` and git over SSH

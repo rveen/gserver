@@ -48,6 +48,10 @@ ProtectSystem=strict
 ProtectHome=true
 PrivateTmp=true
 ReadWritePaths=/srv/gserver/%i /var/lib/gserver
+# The PCB viewer (hooks/pcbviewer) writes its page cache in the site
+# (.pcbviewer-cache) and the 3D meshes in /var/lib/gserver/.cache (HOME is
+# the gserver user's). A pcbviewer cache or mesh_cache set elsewhere needs
+# its path above. No MemoryDenyWriteExecute=: Node.js meshes the 3D models.
 
 [Install]
 WantedBy=multi-user.target
