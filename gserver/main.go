@@ -47,7 +47,6 @@ import (
 	// Optional request interceptors: each blank import self-registers an HTTP
 	// interceptor (golib/fn/httphook) run before normal file resolution. Remove
 	// the line to drop the dependency entirely.
-	_ "github.com/rveen/golib/formats/altium/plugin"
 	_ "github.com/rveen/golib/formats/nomo/plugin"
 	_ "github.com/rveen/gserver/v3/hooks/pcbviewer"
 )
