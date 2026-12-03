@@ -6,7 +6,7 @@ require (
 	github.com/abbot/go-http-auth v0.4.1-0.20230310155302-b2a0e3997b9a
 	github.com/chmike/securecookie v1.3.5
 	github.com/fsnotify/fsnotify v1.10.1
-	github.com/rveen/edesign-viewer v0.0.0-20261203071650-a2cda9779b4a
+	github.com/rveen/edesign-viewer v0.0.0-20261203080154-7dc3d26de3f4
 	github.com/rveen/electronics v0.0.0-20261105101525-c8252714aee9
 	github.com/rveen/golib v0.0.0-20261130100516-16b04f9fbd3b
 	github.com/rveen/ogdl/v2 v2.3.0
