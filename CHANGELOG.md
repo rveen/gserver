@@ -70,6 +70,30 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   replaces the form field `where` by `wk` (key column) and `wv` (its value).
   A form that still sends `where` is refused.
 
+- **Breaking for Markdown pages.** The Markdown renderer (golib `document`)
+  now follows CommonMark for headers, thematic breaks, paragraphs, emphasis,
+  lists and block quotes. Its extensions stay: header attributes (`{#anchor}`,
+  `{!type}`), `#!` titles, definitions, `.` commands, data blocks and tables;
+  header ids keep their underscores (`a_b_c`), so `Data()` and `Part()` paths
+  do not change. What existing pages may need:
+  - `+` starts a bullet list, like `-` and `*`. Numbered lists use `1.` or
+    `1)`.
+  - A nested list item must be indented to its parent's text: 2 spaces under
+    `- `, 3 under `1. `. Less indentation makes it a sibling.
+  - A line of `---` directly under a paragraph makes that paragraph an `<h2>`
+    (setext header); `===` an `<h1>`. Put a blank line before a `---` meant as
+    a rule. `---`, `***` and `___` now render `<hr>`; other lines starting
+    with `--` are text, where they used to be dropped.
+  - `.var`, `.csv`, `.bp` and `:` definitions start a block only after a
+    blank line (or another block); directly under a paragraph line they are
+    part of the paragraph.
+  - Block quotes render as one `<blockquote>`, not one `<p class='quote'>` per
+    line: style `blockquote` instead of `p.quote`.
+  - Bold is `<strong>`, not `<b>`. `_x_` and `__x__` are emphasis too (not
+    inside words, so `snake_case` is safe), and `~~x~~` is struck through.
+  - Two trailing spaces or a trailing `\` make a line break, and `\` before
+    punctuation makes it literal (`\*` is a `*`).
+
 ## [3.0.1] - 2026-11-18
 
 ### Fixed
