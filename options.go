@@ -43,12 +43,17 @@ type Options struct {
 	// UserDB selects the password check of the login form: "htaccess" (the
 	// default; the file ../htpasswd, relative to the site) or "sql" (the
 	// users table of Server.UserDb, which the build must open). "sqlite" is
-	// accepted as another name for "sql". Ignored when CheckPassword is set.
+	// accepted as another name for "sql". Ignored when CheckPassword is set,
+	// and when config.ogdl has a login section with methods.
 	UserDB string
 
-	// CheckPassword, when set, replaces UserDB as the password check of the
-	// login form.
+	// CheckPassword, when set, replaces UserDB and the methods of the login
+	// section of config.ogdl as the password check of the login form.
 	CheckPassword func(user, pass string) bool
+
+	// LoginMethods, when set, are the login methods, replacing CheckPassword,
+	// the login section of config.ogdl and UserDB. See auth.go.
+	LoginMethods []LoginMethod
 
 	// DocFilter, when set, post-processes the HTML that the context functions
 	// DOCV, DocLinksV and docPartV render for a logged-in user. KF uses it to

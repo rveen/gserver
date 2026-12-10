@@ -16,6 +16,11 @@
 # Keys: host, timeout, session_timeout, max_sessions, userdb, multi, log,
 # verbose. Command line flags in ExecStart win.
 #
+# Login methods go in the 'login' section of the same file (README, "Login
+# methods"). An htaccess file outside the site, such as the default
+# ../htpasswd, must be readable by the gserver user; an ldap method needs
+# outbound access to the directory server (636 for ldaps).
+#
 # gserver serves plain HTTP only; terminate HTTPS in a proxy (Caddy, Apache
 # httpd, nginx) in front of it.
 

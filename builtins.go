@@ -1,6 +1,7 @@
 package gserver
 
 import (
+	"html"
 	"log"
 	"strings"
 	"time"
@@ -15,7 +16,9 @@ import (
 // and, with multiple hosts, each host's):
 //   - the built-in document and template functions (T, DOC, DOCV, docPart, …);
 //   - the remote functions of the config's `ogdlrf` section;
-//   - every plugin registered with ctxreg, built from the server config.
+//   - every plugin registered with ctxreg, built from the server config;
+//   - loginMethods, the login methods offered by the login form (name, label,
+//     type of each method that is not hidden), and esc, an HTML escaper.
 //
 // Open calls it, and WatchContext calls it again on each reload. A build that
 // sets up its server without Open calls it once before serving.
@@ -37,6 +40,8 @@ func (srv *Server) installInto(g *ogdl.Node) {
 		g.Set(name, v)
 	}
 	srv.setRemoteFunctions(g)
+	g.Delete("loginMethods")
+	g.Add(srv.loginMethodsNode())
 	for name, factory := range ctxreg.All() {
 		g.Set(name, factory(srv.Config))
 	}
@@ -100,6 +105,7 @@ func (srv *Server) builtins() map[string]any {
 	}
 
 	return map[string]any{
+		"esc":              html.EscapeString,
 		"T":                template,
 		"DOC":              doc,
 		"DocLinks":         docLinks,
