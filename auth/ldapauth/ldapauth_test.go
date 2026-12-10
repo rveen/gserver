@@ -32,8 +32,9 @@ func (f *fakeConn) Bind(u, p string) error {
 		f.bound = true
 		return nil
 	}
+	// AD ends the message with a NUL byte.
 	return ldap.NewError(ldap.LDAPResultInvalidCredentials,
-		errors.New("80090308: LdapErr: DSID-0C09044E, comment: AcceptSecurityContext error, data 52e, v4563"))
+		errors.New("80090308: LdapErr: DSID-0C09044E, comment: AcceptSecurityContext error, data 52e, v4563\x00"))
 }
 
 func (f *fakeConn) Search(r *ldap.SearchRequest) (*ldap.SearchResult, error) {
@@ -111,8 +112,8 @@ func TestBadCredentials(t *testing.T) {
 	a, f := newTest(t, "url ldaps://dc.example.com:636\ndomain itc.example.com\n")
 
 	_, err := a.Authenticate(context.Background(), "jdoe", "wrong")
-	if !errors.Is(err, gserver.ErrBadCredentials) || !strings.Contains(err.Error(), "invalid credentials") {
-		t.Errorf("wrong password: got %v, want ErrBadCredentials with the AD meaning", err)
+	if !errors.Is(err, gserver.ErrBadCredentials) || !strings.HasSuffix(err.Error(), "v4563 (AD: invalid credentials)") {
+		t.Errorf("wrong password: got %q, want ErrBadCredentials with the AD meaning and no NUL", err)
 	}
 
 	// Never an empty password: it would be an anonymous bind.

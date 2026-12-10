@@ -55,6 +55,7 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unicode"
 
 	"github.com/go-ldap/ldap/v3"
 	"github.com/rveen/gserver/v3"
@@ -439,8 +440,15 @@ var adBindCodes = map[string]string{
 }
 
 // describe returns err with the meaning of an AD sub-code, if it has one.
+// Control characters are dropped: AD ends its messages with a NUL byte, which
+// would split the log line in the journal.
 func describe(err error) string {
-	s := err.Error()
+	s := strings.TrimSpace(strings.Map(func(r rune) rune {
+		if unicode.IsControl(r) {
+			return -1
+		}
+		return r
+	}, err.Error()))
 	if m := adDataRe.FindStringSubmatch(s); m != nil {
 		if d, ok := adBindCodes[strings.ToLower(m[1])]; ok {
 			return fmt.Sprintf("%s (AD: %s)", s, d)
