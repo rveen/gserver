@@ -79,13 +79,13 @@ for i in 1 .. 10 {
 ### Tables
 
 | Name  | Value |
-|-------|-------|
+|:------|------:|
 | alpha | 1     |
 | beta  | 2     |
 
 ### Links and images
 
-[A link to the home page](/). An image is written `![alt](/path/to/image.png)`.
+[A link to the home page](/ "with a title"). An image is written `![alt](/path/to/image.png)`.
 
 ### Rules
 
@@ -131,8 +131,8 @@ is at:
 
 ## Differences with standard Markdown
 
-What still differs, to be worked on. Items marked **bug** are not
-meant to work the way they do.
+What still differs, to be worked on. The codes stay the same when an
+item is fixed and removed, so they can be referred to.
 
 ### Code {#diff_code}
 
@@ -154,8 +154,8 @@ meant to work the way they do.
   not supported.
 - **L2.** Autolinks in angle brackets, and bare URLs (GitHub), are not
   links.
-- **L3.** **bug** A link title (`[text](url "title")`) ends up in the
-  URL, and a `)` in a URL ends it.
+- **L3.** A link URL may contain spaces without angle brackets
+  (extension: CommonMark would not make it a link).
 - **L4.** In `![alt](src)` the alt text is dropped. Whatever follows the
   source goes into the `style` attribute of the image (an extension,
   for example `width: 32px`), where the standard has a title.
@@ -171,11 +171,8 @@ meant to work the way they do.
 
 ### Tables (GitHub extension)
 
-- **T1.** **bug** An alignment row such as `|:--|--:|` is not recognized
-  as the separator line: it shows up as a row of the table. Alignment is
-  not applied in any case.
-- **T2.** **bug** A table with a header row and no body rows renders
-  empty.
+- **T1.** Column alignment (`:--`, `:-:`, `--:` in the separator line)
+  is not applied.
 - **T3.** Any line starting with `|` starts a table, even without a
   separator line (standard: then it is a paragraph); without one the
   first row is not a header.
@@ -208,8 +205,8 @@ meant to work the way they do.
   to the page as it is. The output of `.var` is not wrapped in a
   paragraph.
 - **X3.** A line starting with `{` in the first column starts an OGDL
-  data block that runs to the next `}` line. **bug**: the HTML shows
-  `!g` in its place.
+  data block that runs to the next `}` line. It is part of the data
+  view of the document and does not show in the page.
 - **X4.** A line of the form `name[N]{a | b}:` starts a TOON table.
 - **X5.** `___?` and `_ok_?` are a text input and a submit button.
 - **X6.** A link whose text is `-implements` or `-tests` is replaced by
