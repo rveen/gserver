@@ -19,7 +19,7 @@ navbar \
   <div class="menu" id="navmenu">
   <ul class="nav">
   <li><a href="/">Home</a></li>
-  <li><a href="/example.md">Markdown</a></li>
+  <li><a href="/markdown.md">Markdown</a></li>
   <li><a class="disabled">Disabled</a></li>
   <li class="dropdown">
   <a href="#" class="dropdown-toggle" aria-haspopup="true" aria-expanded="false">Dropdown</a>
