@@ -1,0 +1,77 @@
+/* Base */
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding-top: 4.5rem;
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: #444;
+}
+.container { max-width: 960px; margin: 0 auto; padding: 0 1rem 2rem; }
+p { text-align: justify; }
+a { color: #6181bf; text-decoration: none; }
+a:hover { color: #777; }
+:target { color: red !important; }
+img { max-width: 100%; height: auto; }
+h1, h2, h3, h4, h5, h6 { font-weight: 300; color: #777; line-height: 1.2; }
+hr { border: 0; border-top: 1px solid #ddd; }
+pre, code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .9em; }
+pre { border: 1px solid #ddd; background: #f8f8f8; padding: .5em; overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; margin-bottom: 1rem; }
+th, td { padding: .5rem; border-top: 1px solid #dee2e6; text-align: left; vertical-align: top; }
+thead th { border-bottom: 2px solid #dee2e6; }
+input { font: inherit; padding: .3rem .5rem; border: 1px solid #ced4da; border-radius: .25rem; }
+label { display: block; margin-bottom: .3rem; }
+p.quote { margin: 0; padding: .1rem 0 .1rem 1rem; border-left: 4px solid #ddd; color: #777; }
+
+/* Navbar (dark, fixed top; collapses below 768px) */
+.navbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+  display: flex; flex-wrap: wrap; align-items: center;
+  padding: .5rem 1rem; background: #343a40;
+}
+.navbar a { color: rgba(255,255,255,.5); }
+.navbar a:hover { color: rgba(255,255,255,.75); }
+.navbar .brand { color: #fff; font-size: 1.25rem; margin-right: 1rem; }
+.navbar .menu { display: flex; flex: 1; align-items: center; }
+.navbar .nav { display: flex; list-style: none; margin: 0 auto 0 0; padding: 0; }
+.navbar .nav > li > a { display: block; padding: .5rem; }
+.navbar .disabled { color: rgba(255,255,255,.25); pointer-events: none; }
+.navbar .user { color: #fff; margin-right: .5rem; }
+.navbar .login { display: flex; align-items: center; gap: .5rem; }
+.navbar .login input { padding: .25rem .5rem; font-size: .875rem; }
+.btn { background: transparent; color: #f8f9fa; border: 1px solid #f8f9fa; cursor: pointer; }
+.btn:hover { background: #f8f9fa; color: #343a40; }
+
+.dropdown { position: relative; }
+.dropdown-toggle::after {
+  content: ""; display: inline-block; margin-left: .3em; vertical-align: .2em;
+  border-top: .3em solid; border-left: .3em solid transparent; border-right: .3em solid transparent;
+}
+.dropdown-menu {
+  display: none; position: absolute; top: 100%; left: 0; min-width: 10rem;
+  padding: .5rem 0; background: #fff; border: 1px solid rgba(0,0,0,.15); border-radius: .25rem;
+}
+.dropdown.show .dropdown-menu { display: block; }
+.navbar .dropdown-menu a { display: block; padding: .25rem 1.5rem; color: #212529; white-space: nowrap; }
+.navbar .dropdown-menu a:hover { background: #f8f9fa; }
+
+.toggler {
+  display: none; margin-left: auto; padding: .5rem .6rem; cursor: pointer;
+  background: none; border: 1px solid rgba(255,255,255,.1); border-radius: .25rem;
+}
+.toggler span, .toggler span::before, .toggler span::after {
+  display: block; width: 1.4rem; height: 2px; background: rgba(255,255,255,.5); position: relative;
+}
+.toggler span::before, .toggler span::after { content: ""; position: absolute; }
+.toggler span::before { top: -7px; }
+.toggler span::after { top: 7px; }
+
+@media (max-width: 767px) {
+  .toggler { display: block; }
+  .navbar .menu { display: none; flex-basis: 100%; flex-direction: column; align-items: stretch; }
+  .navbar .menu.show { display: flex; }
+  .navbar .nav { flex-direction: column; margin: 0; }
+  .dropdown-menu { position: static; border: 0; background: none; }
+  .navbar .dropdown-menu a { color: rgba(255,255,255,.5); }
+  .navbar .dropdown-menu a:hover { background: none; color: rgba(255,255,255,.75); }
+  .navbar .login { padding: .5rem 0; }
+}
