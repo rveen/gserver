@@ -3,8 +3,9 @@
 This file is rendered by the `document` template in `.conf/config.ogdl`,
 which wraps it in the same header, navbar and footer as `index.htm`.
 
-Paragraphs are separated by a blank line. Text can be *italic*, **bold**
-or `monospace`, and [links](/) work as usual.
+Paragraphs are separated by a blank line. Text can be *italic* or _italic_,
+**bold** or __bold__, ~~struck~~ or `monospace`, and [links](/) work as
+usual.
 
 ## Lists
 
@@ -17,14 +18,19 @@ An itemized list:
 
 A numbered list:
 
-+ first item
-+ second item
-+ third item
+1. first item
+2. second item
+3. third item
 
 ## Quotes
 
 > Block quotes are
 > written like so.
+>
+> They can span several paragraphs,
+> and hold other blocks:
+>
+> - like this list
 
 ## Code
 

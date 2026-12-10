@@ -20,7 +20,7 @@ th, td { padding: .5rem; border-top: 1px solid #dee2e6; text-align: left; vertic
 thead th { border-bottom: 2px solid #dee2e6; }
 input { font: inherit; padding: .3rem .5rem; border: 1px solid #ced4da; border-radius: .25rem; }
 label { display: block; margin-bottom: .3rem; }
-p.quote { margin: 0; padding: .1rem 0 .1rem 1rem; border-left: 4px solid #ddd; color: #777; }
+blockquote { margin: 0 0 1rem; padding: 0 0 0 1rem; border-left: 4px solid #ddd; color: #777; }
 
 /* Navbar (dark, fixed top; collapses below 768px) */
 .navbar {
