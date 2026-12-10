@@ -23,6 +23,7 @@ type fakeConn struct {
 	bound    bool
 	closed   bool
 	entries  int // users the search finds (default 1)
+	attrs    map[string][]string
 }
 
 func (f *fakeConn) Bind(u, p string) error {
@@ -56,7 +57,7 @@ func (f *fakeConn) Search(r *ldap.SearchRequest) (*ldap.SearchResult, error) {
 	res := &ldap.SearchResult{}
 	for i := 0; i < n; i++ {
 		res.Entries = append(res.Entries, ldap.NewEntry("CN=John Doe,DC=itc,DC=example,DC=com",
-			map[string][]string{"sAMAccountName": {"JDoe"}}))
+			f.attrs))
 	}
 	return res, nil
 }
@@ -75,7 +76,8 @@ func newTest(t *testing.T, cfg string) (*Auth, *fakeConn) {
 		t.Fatal(err)
 	}
 	f := &fakeConn{}
-	a.dial = func() (conn, error) { *f = fakeConn{entries: f.entries}; return f, nil }
+	f.attrs = map[string][]string{"sAMAccountName": {"JDoe"}}
+	a.dial = func() (conn, error) { *f = fakeConn{entries: f.entries, attrs: f.attrs}; return f, nil }
 	return a, f
 }
 
@@ -217,5 +219,37 @@ func TestLive(t *testing.T) {
 	t.Logf("logged in as %q", got)
 	if _, err := a.Authenticate(context.Background(), user, pass+"-wrong"); !errors.Is(err, gserver.ErrBadCredentials) {
 		t.Errorf("wrong password: got %v, want ErrBadCredentials", err)
+	}
+}
+
+func TestUserNameFromMail(t *testing.T) {
+	cfg := "url ldaps://dc.example.com:636\ndomain itc.example.com\nuser_attr \"mail, sAMAccountName\"\nstrip_domain true\n"
+
+	a, f := newTest(t, cfg)
+	f.attrs = map[string][]string{"sAMAccountName": {"M0058186"}, "mail": {"Rolf.Veen@example.com"}}
+	if got, err := a.Authenticate(context.Background(), "jdoe", "right"); err != nil || got != "Rolf.Veen" {
+		t.Errorf("with mail: got %q %v, want Rolf.Veen", got, err)
+	}
+
+	// No mail: the next attribute.
+	f.attrs = map[string][]string{"sAMAccountName": {"M0058186"}}
+	if got, err := a.Authenticate(context.Background(), "jdoe", "right"); err != nil || got != "M0058186" {
+		t.Errorf("without mail: got %q %v, want M0058186", got, err)
+	}
+
+	// Neither: an error, not an empty user.
+	f.attrs = map[string][]string{}
+	if got, err := a.Authenticate(context.Background(), "jdoe", "right"); err == nil {
+		t.Errorf("no attribute: got %q, want an error", got)
+	}
+
+	for _, bad := range []string{"user_attr \" , \"\n", "strip_domain maybe\n"} {
+		c, err := ParseConfig(ogdl.FromString("url ldaps://dc:636\n" + bad))
+		if err == nil {
+			_, err = New("t", c)
+		}
+		if err == nil {
+			t.Errorf("%q: got nil, want an error", bad)
+		}
 	}
 }

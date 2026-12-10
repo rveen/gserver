@@ -21,7 +21,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `-userdb` and `CheckPassword` work as before. See README, "Login methods".
 - `auth/ldapauth`: the `ldap` login method type, a bind as the user over
   LDAPS (or StartTLS), Active Directory sub-codes in the log, the user name
-  taken from `sAMAccountName`, and an optional group requirement. Enabled in
+  taken from `sAMAccountName` (or a list of attributes, the first present
+  wins, such as `mail, sAMAccountName`; `strip_domain` drops the `@...`
+  part), and an optional group requirement. Enabled in
   `gserver/main.go`.
 
 - `hooks/pcbviewer`: KiCad and Altium boards and projects are served as PCB

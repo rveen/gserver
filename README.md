@@ -447,12 +447,14 @@ one of the session and the ACL).
 |---|---|---|
 | `htaccess` | `file` | Apache htpasswd file (bcrypt, SHA, apr1, crypt), re-read when it changes |
 | `sql` | `table`, `user_column`, `pass_column` | hex MD5 passwords in `Server.UserDb` (default `users`, `user`, `passwd`) |
-| `ldap` | `url`, `servername`, `cacert`, `insecure`, `starttls`, `tls_min`, `timeout`, `domain`, `search`, `base`, `filter`, `user_attr`, `require_group` | needs the blank import of `auth/ldapauth` (in `gserver/main.go`); see the package documentation |
+| `ldap` | `url`, `servername`, `cacert`, `insecure`, `starttls`, `tls_min`, `timeout`, `domain`, `search`, `base`, `filter`, `user_attr`, `strip_domain`, `require_group` | needs the blank import of `auth/ldapauth` (in `gserver/main.go`); see the package documentation |
 
 An LDAP login binds as the user (a bare name becomes `name@domain`; an empty
 password is refused) and then looks the user up to take `user_attr`
 (`sAMAccountName`) as the user name, so `jdoe`, `jdoe@example.com` and
-`EXAMPLE\jdoe` are the same user. `require_group` limits the login to the
+`EXAMPLE\jdoe` are the same user. `user_attr "mail, sAMAccountName"` with
+`strip_domain true` makes the user name the part of the email address before
+the `@` (`john.doe`), or the account name for a user without one. `require_group` limits the login to the
 members of a group, nested groups included.
 
 Failures count per user and per client address; past `max_failures` the

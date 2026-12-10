@@ -22,7 +22,8 @@
 //	    search true                      # look the user up after the bind
 //	    base DC=example,DC=com           # search base; default: RootDSE defaultNamingContext
 //	    filter "(&(objectClass=user)(sAMAccountName={user}))"
-//	    user_attr sAMAccountName         # attribute that becomes the gserver user name
+//	    user_attr sAMAccountName         # attribute(s) that become the gserver user name
+//	    strip_domain false               # true: drop "@..." from it (mail -> name)
 //	    require_group "CN=Web Users,OU=Groups,DC=example,DC=com"
 //	    lowercase true                   # (common to all methods)
 //
@@ -31,7 +32,15 @@
 // refused before anything is sent, as an LDAP server takes it as an anonymous
 // bind that succeeds. After the bind, the user's entry is searched (with the
 // user's own rights) for user_attr, which becomes the gserver user name, so
-// every form of the name logs in as the same user. In the filter, {user} is
+// every form of the name logs in as the same user. user_attr may list several
+// attributes, separated by commas; the first one the entry has is used. With
+// strip_domain, the part from the "@" on is dropped, so that
+//
+//	user_attr "mail, sAMAccountName"
+//	strip_domain true
+//
+// makes john.doe@example.com the user john.doe, and a user without mail
+// keeps the account name. In the filter, {user} is
 // the bare name and {bind} the name used in the bind, both escaped.
 // require_group adds a membership condition, nested groups included (Active
 // Directory's LDAP_MATCHING_RULE_IN_CHAIN).
@@ -85,12 +94,13 @@ type Config struct {
 	Search       bool
 	Base         string // "" = RootDSE defaultNamingContext
 	Filter       string // "" = by sAMAccountName / userPrincipalName / DN
-	UserAttr     string
+	UserAttr     string // attribute(s) of the user name, comma separated, first present wins
+	StripDomain  bool   // drop "@..." from the user name
 	RequireGroup string
 }
 
 var keys = []string{"url", "servername", "cacert", "insecure", "starttls", "tls_min", "timeout",
-	"domain", "search", "base", "filter", "user_attr", "require_group"}
+	"domain", "search", "base", "filter", "user_attr", "strip_domain", "require_group"}
 
 // ParseConfig reads a method's node of the login section.
 func ParseConfig(n *ogdl.Node) (Config, error) {
@@ -120,6 +130,9 @@ func ParseConfig(n *ogdl.Node) (Config, error) {
 	}
 	if c.StartTLS, err = gserver.ConfigBool(n.Lookup("starttls"), false); err != nil {
 		return c, fmt.Errorf("starttls: %v", err)
+	}
+	if c.StripDomain, err = gserver.ConfigBool(n.Lookup("strip_domain"), false); err != nil {
+		return c, fmt.Errorf("strip_domain: %v", err)
 	}
 	if c.Search, err = gserver.ConfigBool(n.Lookup("search"), true); err != nil {
 		return c, fmt.Errorf("search: %v", err)
@@ -159,10 +172,11 @@ type conn interface {
 
 // Auth is an LDAP login method.
 type Auth struct {
-	name string
-	cfg  Config
-	tls  *tls.Config
-	dial func() (conn, error)
+	name  string
+	cfg   Config
+	attrs []string // user_attr, split
+	tls   *tls.Config
+	dial  func() (conn, error)
 
 	mu        sync.Mutex
 	defaultNC string // RootDSE defaultNamingContext, once read
@@ -181,7 +195,13 @@ func New(name string, c Config) (*Auth, error) {
 	if u.Scheme == "ldaps" && c.StartTLS {
 		return nil, errors.New("starttls: only with an ldap:// url")
 	}
-	if c.UserAttr == "" {
+	var attrs []string
+	for _, s := range strings.Split(c.UserAttr, ",") {
+		if s = strings.TrimSpace(s); s != "" {
+			attrs = append(attrs, s)
+		}
+	}
+	if len(attrs) == 0 {
 		return nil, errors.New("user_attr: must not be empty")
 	}
 	if c.Filter != "" && !strings.Contains(c.Filter, "{user}") && !strings.Contains(c.Filter, "{bind}") {
@@ -207,8 +227,9 @@ func New(name string, c Config) (*Auth, error) {
 	}
 
 	a := &Auth{
-		name: name,
-		cfg:  c,
+		name:  name,
+		cfg:   c,
+		attrs: attrs,
 		tls: &tls.Config{
 			ServerName:         serverName,
 			RootCAs:            roots,
@@ -316,7 +337,7 @@ func (a *Auth) Authenticate(ctx context.Context, user, pass string) (string, err
 	}
 	filter := a.filter(user, bindUser)
 	req := ldap.NewSearchRequest(base, ldap.ScopeWholeSubtree, ldap.NeverDerefAliases, 2,
-		int(a.cfg.Timeout/time.Second), false, filter, []string{a.cfg.UserAttr}, nil)
+		int(a.cfg.Timeout/time.Second), false, filter, a.attrs, nil)
 	res, err := c.Search(req)
 	if err != nil && !ldap.IsErrorWithCode(err, ldap.LDAPResultSizeLimitExceeded) {
 		return "", fmt.Errorf("search %s: %s", filter, describe(err))
@@ -331,9 +352,19 @@ func (a *Auth) Authenticate(ctx context.Context, user, pass string) (string, err
 	if len(res.Entries) > 1 {
 		return "", fmt.Errorf("%w: more than one entry for %s", gserver.ErrBadCredentials, filter)
 	}
-	name := res.Entries[0].GetAttributeValue(a.cfg.UserAttr)
+	name := ""
+	for _, attr := range a.attrs {
+		if name = strings.TrimSpace(res.Entries[0].GetAttributeValue(attr)); name != "" {
+			break
+		}
+	}
+	if a.cfg.StripDomain {
+		if i := strings.IndexByte(name, '@'); i >= 0 {
+			name = name[:i]
+		}
+	}
 	if name == "" {
-		return "", fmt.Errorf("%s has no %s", res.Entries[0].DN, a.cfg.UserAttr)
+		return "", fmt.Errorf("%s has no %s", res.Entries[0].DN, strings.Join(a.attrs, " or "))
 	}
 	return name, nil
 }
