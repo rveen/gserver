@@ -1,31 +1,13 @@
-host localhost
+server
+  host 127.0.0.1:80
+  timeout 60
 
-http
-  port 80
+templates
 
-#https
-#  port 443
-
-store
-    host localhost:1122
-
-files
-    path /up
-
-repositories
-    path /var/repo
-
-sessions
-    timeout 600
-
-ogdlrf
-  git
-    host localhost:1135
-  store
-    host localhost:1111
-  zoekt 
-    host localhost:1166
-
-
-
-
+  document \
+    $T(_this,header)
+    $T(_this,navbar)
+    <main class="container markdown">
+    $path.content
+    </main>
+    $footer
