@@ -1,25 +1,36 @@
 package gserver
 
 import (
-	"crypto/md5"
 	"database/sql"
-	"encoding/hex"
+	"errors"
 	"log"
 	"net/http"
 	uu "net/url"
+	"strings"
 
-	auth "github.com/abbot/go-http-auth"
 	"github.com/rveen/gserver/v3/session"
 )
 
 // LoginAdapter handles "Login" and "Logout"
 //
-// Login: sets r.Form["user"] to the authenticated user name.
+// Login: checks the form fields User and Password with the login method named
+// by the field LoginMethod, or with each method in order when it is absent
+// (see auth.go). On success it sets the userid cookie to the canonical user
+// name and redirects; on failure it redirects to
+// /login?redirect=<path>&message=<text>[&LoginMethod=<name>].
 // Logout: removes the session
 // Other: do nothing
+//
+// userdb selects the method of a server without login methods (one not made
+// by Open): "htaccess" or "sql".
 func (srv *Server) LoginAdapter(host bool, userdb string) func(http.Handler) http.Handler {
 
-	log.Printf("LoginAdapter, userdb: %s\n", userdb)
+	methods := srv.loginMethods(userdb)
+	var names []string
+	for _, m := range methods {
+		names = append(names, m.Name+"("+m.Type+")")
+	}
+	log.Printf("LoginAdapter, login methods: %s\n", strings.Join(names, " "))
 
 	mw := func(h http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -38,19 +49,33 @@ func (srv *Server) LoginAdapter(host bool, userdb string) func(http.Handler) htt
 
 			} else if r.FormValue("Login") != "" {
 
-				user := r.FormValue("User")
-				pass := r.FormValue("Password")
+				method := r.FormValue("LoginMethod")
 
 				// acl is recomputed in getSession() on the next request via
 				// the userid cookie, so it is not needed here.
-				ok, _ := validateUser(user, pass, userdb, srv)
-				if !ok {
+				user, _, err := srv.authenticate(r.Context(), methods, method, r.FormValue("User"), r.FormValue("Password"), clientAddr(r))
+				if err != nil {
 					sess := session.Get(r)
 					if sess != nil {
 						session.Remove(sess, w)
 					}
 					DeleteUserCookie(w)
-					http.Redirect(w, r, "/login?redirect="+r.URL.Path, 302)
+
+					ls := srv.loginSettings()
+					q := uu.Values{}
+					switch {
+					case errors.Is(err, errLocked):
+						q.Set("message", ls.lockedMessage)
+					case errors.Is(err, errUnavailable):
+						q.Set("message", ls.unavailMessage)
+					default:
+						q.Set("message", ls.failedMessage)
+					}
+					if method != "" && validMethodName(method) {
+						q.Set("LoginMethod", method)
+					}
+					// redirect first and unescaped, as before.
+					http.Redirect(w, r, "/login?redirect="+r.URL.Path+"&"+q.Encode(), 302)
 					return
 				}
 
@@ -115,51 +140,4 @@ func GetACL(user string, srv *Server) (string, bool) {
 	}
 
 	return acl.String, true
-}
-
-func validateUser(user, pass, userdb string, srv *Server) (bool, string) {
-
-	if srv.CheckPassword != nil {
-		log.Printf("login attempt: user %q, CheckPassword\n", user)
-		return srv.CheckPassword(user, pass), ""
-	}
-
-	log.Printf("login attempt: user %q, userdb %s\n", user, userdb)
-
-	switch userdb {
-
-	case "htaccess":
-
-		secrets := auth.HtpasswdFileProvider("../htpasswd")
-		// secrets := auth.HtpasswdFileProvider(".conf/htpasswd")
-		log.Println("htpasswd loaded")
-
-		if secrets != nil {
-			pw := secrets(user, pass)
-			return auth.CheckSecret(pass, pw), ""
-		}
-
-	case "sql", "sqlite":
-
-		if srv.UserDb == nil {
-			log.Println("srv.UserDb is nil")
-			return false, ""
-		}
-
-		row := srv.UserDb.QueryRow("select passwd,acl from users where user=?", user)
-		var passwd, acl string
-		err := row.Scan(&passwd, &acl)
-
-		if err != nil {
-			log.Printf("validateUser error: %s\n", err.Error())
-		}
-
-		hash := md5.Sum([]byte(pass))
-		pass = hex.EncodeToString(hash[:])
-
-		return passwd == pass, acl
-
-	}
-
-	return false, ""
 }

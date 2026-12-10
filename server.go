@@ -58,9 +58,16 @@ type Server struct {
 	Timeout time.Duration
 
 	// UserDB is the password check of the login form: "htaccess" or "sql".
-	// CheckPassword, when set, replaces it.
+	// CheckPassword, when set, replaces it. Both are only used when
+	// LoginMethods is empty, as in a server not made by Open.
 	UserDB        string
 	CheckPassword func(user, pass string) bool
+
+	// LoginMethods are the ways of logging in, set by Open (see auth.go).
+	LoginMethods []LoginMethod
+
+	login    loginSettings
+	throttle throttle
 
 	// DocFilter post-processes the HTML of DOCV, DocLinksV and docPartV for
 	// a logged-in user (Options.DocFilter).

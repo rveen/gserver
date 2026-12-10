@@ -98,6 +98,10 @@ func Open(o Options) (*Server, error) {
 	srv.assets = o.Assets
 	srv.Root = fn.New(srv.DocRoot)
 
+	if err := srv.setupLogin(o); err != nil {
+		return nil, err
+	}
+
 	srv.InstallContext()
 
 	CreateUploadDir()

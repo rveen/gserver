@@ -16,7 +16,10 @@ gserver/
   statichandler.go     — StaticFileHandler()/StaticFileHandlerFn(): static files, from disk or an fs.FS
   dynhandler.go        — DynamicHandler()/DynamicHandlerFn(): full dynamic pipeline (session, auth, Get, Process, Write)
   request.go           — Request struct, ConvertRequest(), Request.Get(), Request.Process()
-  loginhandler.go      — LoginAdapter(), validateUser() (CheckPassword, htaccess, sql)
+  loginhandler.go      — LoginAdapter(): Login/Logout form handling, GetACL()
+  auth.go              — login methods: Authenticator, RegisterAuthType, `login` section, lockout throttle
+  auth_builtin.go      — login method types htaccess and sql
+  auth/ldapauth/       — login method type ldap (blank import in gserver/main.go)
   upload.go            — fileUpload(): multipart upload handler
   context/ctxreg/      — plugin registry: Register(name, func(cfg *ogdl.Graph) any)
   context/plugins/*    — open plugins (etools, isolation, files, html, sql, strings)

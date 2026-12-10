@@ -51,7 +51,8 @@ func main() {
 ```
 
 `Options` also takes `Assets` (serve the site from embedded files),
-`CheckPassword` (your own login check) and `DocFilter`. A program with its own
+`LoginMethods` or `CheckPassword` (your own login checks, see "Login methods")
+and `DocFilter`. A program with its own
 router wires `srv.Handlers()` instead of `srv.Mux()`. Template objects are
 plugins: a package registers a factory with `context/ctxreg` in its `init`,
 and a blank import enables it. `gserver/main.go` is the reference server.
@@ -72,7 +73,7 @@ paths (`.conf/*`, uploads, documents) are relative to it.
 | `-t` | `10` | HTTP read/write timeout (seconds) |
 | `-ts` | `30` | session timeout (minutes) |
 | `-ms` | `0` | max concurrent logged-in sessions (0 = default) |
-| `-userdb` | `htaccess` | user database: `htaccess` or `sql` (`sqlite` is the same) |
+| `-userdb` | `htaccess` | user database: `htaccess` or `sql` (`sqlite` is the same); ignored when config.ogdl has a `login` section with methods |
 | `-l` | stderr | log file (appended to) |
 | `-m` | `false` | multiple hosts (one subdirectory per host name) |
 | `-log` | `true` | logging on/off |
@@ -407,10 +408,80 @@ could be something like this:
 
 There is no specific path for login or logout. Any request which does not go to
 the static file handler will recognize the parameters 'Login' and 'Logout'
-if present. The default login handler accepts any non-empty username and any password.
+if present. A login form posts `Login`, `User`, `Password` and, optionally,
+`LoginMethod`, the name of the login method to use.
 
 The 'redirect' parameter can be used to send the user to a specific page after
-login. The default behavior is to return to the same page.
+login. The default behavior is to return to the same page. A failed login
+redirects to `/login?redirect=<path>&message=<text>&LoginMethod=<name>`.
+
+### Login methods
+
+The login methods are configured in the `login` section of
+`.conf/config.ogdl`. Each child that is not a setting is a method, named by
+its key; without `LoginMethod` in the form, the methods are tried in this
+order. A method that cannot check the password (an LDAP server that is down)
+is logged and skipped.
+
+```
+login
+  message_failed "Wrong user name or password"
+  message_locked "Too many failed attempts, try again later"
+  message_unavailable "The login service is not available, try again later"
+  max_failures 5        # failures of one user (4x of one address) before a lockout; 0: off
+  lockout 300           # seconds (or 5m) a lockout lasts after the last failure
+  local
+    type htaccess
+    label "Local account"
+    file ../htpasswd    # relative to the site directory (the default)
+  company
+    type ldap
+    label "Windows"
+    url ldaps://dc.example.com:636
+    domain example.com
+    lowercase true
+```
+
+Keys of every method: `type` (required), `label` (shown in the form; default
+the name), `hidden` (accepted, but not offered in the form), `lowercase` and
+`user_prefix` (applied to the user name the method returns: that name is the
+one of the session and the ACL).
+
+| Type | Keys | Notes |
+|---|---|---|
+| `htaccess` | `file` | Apache htpasswd file (bcrypt, SHA, apr1, crypt), re-read when it changes |
+| `sql` | `table`, `user_column`, `pass_column` | hex MD5 passwords in `Server.UserDb` (default `users`, `user`, `passwd`) |
+| `ldap` | `url`, `servername`, `cacert`, `insecure`, `starttls`, `tls_min`, `timeout`, `domain`, `search`, `base`, `filter`, `user_attr`, `strip_domain`, `require_group` | needs the blank import of `auth/ldapauth` (in `gserver/main.go`); see the package documentation |
+
+An LDAP login binds as the user (a bare name becomes `name@domain`; an empty
+password is refused) and then looks the user up to take `user_attr`
+(`sAMAccountName`) as the user name, so `jdoe`, `jdoe@example.com` and
+`EXAMPLE\jdoe` are the same user. `user_attr "mail, sAMAccountName"` with
+`strip_domain true` makes the user name the part of the email address before
+the `@` (`john.doe`), or the account name for a user without one. `require_group` limits the login to the
+members of a group, nested groups included.
+
+Failures count per user and per client address; past `max_failures` the
+login is refused without asking any method, which keeps the form from
+locking accounts in the directory. Errors of a method that could not check
+the password do not count.
+
+Without a `login` section, the single method is the one of `-userdb`
+(`htaccess`, the file `../htpasswd`, or `sql`). A program can instead set
+`Options.LoginMethods`, or `Options.CheckPassword`; both replace the
+section's methods. New types are added with `gserver.RegisterAuthType` from
+the `init` of a package, like `auth/ldapauth`.
+
+The template context has `loginMethods`, a list of the methods that are not
+hidden (`name`, `label`, `type`), and `esc`, an HTML escaper, so the login
+page can be made from the configuration:
+
+```
+$if(R.message)<p class="error">$esc(R.message)</p>$end
+$for(m,loginMethods)
+<label><input type="radio" name="LoginMethod" value="$m.name"$if(R.LoginMethod==m.name) checked$end> $esc(m.label)</label>
+$end
+```
 
 
 
