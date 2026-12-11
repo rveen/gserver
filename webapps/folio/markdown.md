@@ -6,7 +6,8 @@ This page is a sample of the Markdown that gserver renders (with the
 standard Markdown ([CommonMark](https://commonmark.org) and GitHub's
 extensions to it). It is rendered by the `document` template in
 `.conf/config.ogdl`, which wraps it in the same header, navbar and footer
-as `index.htm`.
+as `index.htm`, and adds the print icon at the top: the `print` template
+shows the page as A4 pages made by Folio, ready to print or to save as PDF.
 
 ## Standard Markdown
 
@@ -128,6 +129,46 @@ The `.var` command inserts a value from the template context. This page
 is at:
 
 .var R.url
+
+### Math
+
+Formulas are written in TeX between dollars, as in Pandoc, and shown by
+Folio (see the [math sample](/math.htm) for what it does): $e^{i\pi} + 1 = 0$
+inline, and display math between `$$` lines:
+
+$$
+\int_{-\infty}^{\infty} e^{-x^2}\,dx = \sqrt{\pi}
+$$
+
+Markdown does not apply inside a formula, so $a_1 + a_2$ and
+$x * y * z$ are not italics, and a line of a formula may start with `+`,
+`-` or `>` without becoming a list or a quote:
+
+$$
+S_n = a_1 + a_2
++ \cdots
++ a_n
+$$
+
+Numbered equations and references work as in HTML pages:
+
+$$
+\begin{equation}\label{eq:energy}
+E = mc^2
+\end{equation}
+$$
+
+Equation \eqref{eq:energy} is numbered. In a table cell a `|` inside a
+formula does not end the cell:
+
+| Norm | Formula |
+|------|---------|
+| absolute value | $|x|$ |
+| Euclidean | $\|x\|_2 = \sqrt{x_1^2 + x_2^2}$ |
+
+Prices such as $20 and $30 stay text.
+
+A dollar that would open a formula is written `\$`: \$x$ is text.
 
 ## Differences with standard Markdown
 

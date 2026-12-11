@@ -116,6 +116,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `\label`, `\eqref`, page-wide `\newcommand`), with Noto Sans Math served
   from the site. `math.htm` and the Math section of `markdown.md` are the
   samples.
+- `webapps/folio`: the math example site with Folio. Folio's math drop-in
+  (`folio-math-tex.js`) shows the formulas on the screen, from the same
+  `\( \)` and `\[ \]` and one `window.FolioTeX` (`static/folio-config.js`).
+  A Markdown page has a print icon, which opens it in the `print` template
+  (`?t=print`): Folio paginates it into A4 pages, with the title as running
+  head and the page numbers at the foot, ready to print or to save as PDF
+  (`static/print.css`). Folio's built files, with their provenance, are in
+  `static/folio/`.
 
 ## [3.0.1] - 2026-11-18
 

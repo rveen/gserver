@@ -1,0 +1,80 @@
+$T(_this,header)
+$T(_this,navbar)
+
+<main class="container">
+<h1>Math</h1>
+<p>
+Formulas are written in LaTeX and turned into MathML in the browser by
+Folio, which also numbers the equations, fills in the references and breaks
+a display too wide for its line: see <code>static/folio/README.md</code>.
+Inline math goes between <code>\(</code> and <code>\)</code>, display math
+between <code>\[</code> and <code>\]</code>, and a numbered equation in an
+<code>equation</code>, <code>align</code>, <code>gather</code> or
+<code>multline</code> environment. Dollars are not delimiters: in a page of
+this server <code>$</code> belongs to the template language. A Markdown page
+is not a template, and there formulas are written between dollars instead:
+see the <a href="/markdown.md#math">Markdown sample</a>.
+</p>
+
+<h2>Inline and display</h2>
+<p>
+The roots of \(ax^2 + bx + c = 0\), with \(a \neq 0\), are
+\(x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}\), and they are real when
+\(b^2 - 4ac \geq 0\). A formula in the running text keeps to the line;
+a display has one of its own:
+\[ \int_{-\infty}^{\infty} e^{-x^2}\,dx = \sqrt{\pi} \]
+</p>
+
+<h2>Numbered equations and references</h2>
+<p>
+An <code>equation</code> is numbered, and <code>\label</code> names it:
+</p>
+\begin{equation}\label{eq:euler}
+e^{i\pi} + 1 = 0
+\end{equation}
+<p>
+<code>\eqref{eq:euler}</code> refers to it by number, \eqref{eq:euler}, and a
+second equation gets the next number:
+</p>
+\begin{equation}\label{eq:basel}
+\sum_{n=1}^{\infty} \frac{1}{n^2} = \frac{\pi^2}{6}
+\end{equation}
+<p>
+So \eqref{eq:basel} follows \eqref{eq:euler}. A starred environment, or
+<code>\[ … \]</code>, is not numbered:
+</p>
+\begin{align*}
+(a + b)^2 &= a^2 + 2ab + b^2 \\
+(a - b)^2 &= a^2 - 2ab + b^2
+\end{align*}
+
+<h2>Macros</h2>
+<p>
+A definition holds for the rest of the page. This one defines
+<code>\RR</code> and prints nothing: \(\newcommand{\RR}{\mathbb{R}}\)
+so that later formulas can write \(f\colon \RR \to \RR\) and
+\(\RR^n\).
+</p>
+
+<h2>Matrices, cases and the less-than sign</h2>
+\[
+A = \begin{pmatrix} a_{11} & a_{12} \\ a_{21} & a_{22} \end{pmatrix},
+\qquad
+|x| = \begin{cases} x & \text{if } x \geq 0 \\ -x & \text{if } x \lt 0 \end{cases}
+\]
+<p>
+A literal <code>&lt;</code> in a formula is written <code>\lt</code> (or
+<code>&amp;lt;</code>), because the browser reads the page before Temml does:
+\(0 \lt \varepsilon \lt 1\).
+</p>
+
+<h2>Source</h2>
+<p>Nothing inside <code>pre</code> or <code>code</code> is converted:</p>
+<pre>
+\begin{equation}\label{eq:euler}
+e^{i\pi} + 1 = 0
+\end{equation}
+</pre>
+</main>
+
+$footer
