@@ -6,6 +6,7 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/rveen/golib/gosql"
 	"github.com/rveen/ogdl/v2"
 )
 
@@ -130,4 +131,18 @@ func value(g *ogdl.Node, names ...string) any {
 		return nil
 	}
 	return g.Out[0].Data
+}
+
+// $sql, gosql's Conns, is bound to the request in its copy of the context.
+func TestGraphBindsSql(t *testing.T) {
+	parent := ogdl.New(nil)
+	parent.Set("sql", gosql.NewConns(nil))
+	sc := newSessionContext(parent)
+	sc.Ctx = context.Background()
+	if _, ok := value(sc.Graph(), "sql").(*gosql.BoundConns); !ok {
+		t.Errorf("$sql in a request is %T, want *gosql.BoundConns", value(sc.Graph(), "sql"))
+	}
+	if _, ok := value(parent, "sql").(*gosql.Conns); !ok {
+		t.Error("the server context's $sql changed")
+	}
 }
