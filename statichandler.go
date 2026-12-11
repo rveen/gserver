@@ -1,11 +1,14 @@
 package gserver
 
 import (
+	"errors"
+	"io/fs"
 	"log"
 	"mime"
 	"net/http"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/rveen/golib/fn"
 )
@@ -53,26 +56,34 @@ func (srv *Server) staticHandler(host, protect bool, fs *fn.FNode) http.HandlerF
 		if fs != nil {
 			fd = *fs
 		}
+		base := fd // GetMeta changes the node: phase 2b starts again from this
 		file := &fd
+		root := fd.Root
 
 		// Phase 1: resolve path without reading content
 		err := file.GetMeta(path)
 		if err != nil {
-			http.Error(w, err.Error(), 500)
+			staticError(w, path, err)
 			return
 		}
 
-		// Phase 2a: native-FS plain file — stream directly via http.ServeContent
-		if file.Type == "file" && file.RootFs == nil {
+		// Phase 2a: native-FS plain file — stream directly via http.ServeContent.
+		//
+		// Only for a file on disk under the root. Inside a Git or SVN
+		// repository fn sets Root to the repository and Path to the path in
+		// it: a file committed at etc/passwd has Path /etc/passwd, and opening
+		// that would serve the host's file. Those are read by Get, below.
+		if file.Type == "file" && file.RootFs == nil && file.Root == root &&
+			strings.HasPrefix(file.Path, root) {
 			f, err := os.Open(file.Path)
 			if err != nil {
-				http.Error(w, err.Error(), 500)
+				staticError(w, path, err)
 				return
 			}
 			defer f.Close()
 			stat, err := f.Stat()
 			if err != nil {
-				http.Error(w, err.Error(), 500)
+				staticError(w, path, err)
 				return
 			}
 			ext := filepath.Ext(file.Path)
@@ -83,9 +94,11 @@ func (srv *Server) staticHandler(host, protect bool, fs *fn.FNode) http.HandlerF
 			return
 		}
 
-		// Phase 2b: embedded FS or document/data — full read
+		// Phase 2b: embedded FS, repository, or document/data — full read,
+		// from a fresh node: inside a repository GetMeta has moved Root there.
+		fd = base
 		if err := file.Get(path); err != nil {
-			http.Error(w, err.Error(), 500)
+			staticError(w, path, err)
 			return
 		}
 		if len(file.Content) == 0 {
@@ -98,4 +111,18 @@ func (srv *Server) staticHandler(host, protect bool, fs *fn.FNode) http.HandlerF
 		w.Write(file.Content)
 		log.Printf("StaticHandler #0 %s %s %t\n", path, clientAddr(r), protect)
 	}
+}
+
+// staticError answers a failed lookup: 404 for a path that names nothing, 500
+// for anything else. The error itself goes to the log only. It used to be the
+// response body, and every failure was a 500: a missing file answered "500"
+// and an OS error showed the absolute path on the server.
+func staticError(w http.ResponseWriter, path string, err error) {
+	code := http.StatusInternalServerError
+	if errors.Is(err, fs.ErrNotExist) {
+		code = http.StatusNotFound
+	} else {
+		log.Printf("StaticHandler %s: %v\n", path, err)
+	}
+	http.Error(w, http.StatusText(code), code)
 }
