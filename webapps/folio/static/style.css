@@ -22,6 +22,19 @@ input { font: inherit; padding: .3rem .5rem; border: 1px solid #ced4da; border-r
 label { display: block; margin-bottom: .3rem; }
 blockquote { margin: 0 0 1rem; padding: 0 0 0 1rem; border-left: 4px solid #ddd; color: #777; }
 
+/* Math. Folio checks that this font has a MATH table (static/folio-config.js) */
+@font-face {
+  font-family: "Noto Sans Math";
+  src: url("/static/fonts/NotoSansMath-Regular.woff2") format("woff2");
+  font-display: block;
+}
+math { font-family: "Noto Sans Math", math; }
+
+/* The print icon of a Markdown page (the document template) */
+.print-icon { float: right; margin: 0.5rem 0 0 1rem; color: #777; }
+.print-icon:hover { color: #343a40; }
+.print-icon svg { display: block; }
+
 /* Navbar (dark, fixed top; collapses below 768px) */
 .navbar {
   position: fixed; top: 0; left: 0; right: 0; z-index: 1000;

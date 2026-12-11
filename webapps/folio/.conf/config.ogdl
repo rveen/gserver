@@ -8,6 +8,44 @@ templates
     $T(_this,header)
     $T(_this,navbar)
     <main class="container markdown">
+    <a class="print-icon" href="?t=print" title="Print" aria-label="Print this page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M7 8V3h10v5"/><rect x="3" y="8" width="18" height="9" rx="2"/><rect x="7" y="13" width="10" height="8" fill="#fff"/></svg></a>
     $path.content
     </main>
     $footer
+
+  print \
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="/static/print.css">
+    <script src="/static/folio-config.js"></script>
+    <script>
+    window.PagedConfig = {
+      content: "#doc",
+      renderTo: "#pages",
+      settings: { mathFont: "Noto Sans Math" },
+      after: function (flow) {
+        var s = flow.total + (flow.total === 1 ? " page" : " pages");
+        if (flow.overflowed && flow.overflowed.length) s += ", " + flow.overflowed.length + " overflowing";
+        document.getElementById("status").textContent = s;
+      }
+    };
+    </script>
+    <script src="/static/folio/folio-tex.min.js"></script>
+    <script src="/static/folio/folio.polyfill.min.js"></script>
+    <title>$title</title>
+    </head>
+    <body>
+    <nav class="toolbar">
+    <a href="$R.url">Back to the page</a>
+    <button type="button" onclick="window.print()">Print</button>
+    <span class="status" id="status">Paginating…</span>
+    </nav>
+    <article id="doc">
+    $path.content
+    </article>
+    <div id="pages"></div>
+    </body>
+    </html>

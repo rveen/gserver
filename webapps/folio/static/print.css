@@ -1,0 +1,82 @@
+/* The print view of a Markdown page (the print template in .conf/config.ogdl):
+   Folio paginates the article #doc into the pages in #pages, following the
+   CSS Paged Media below, and the browser prints them one to a sheet.
+
+   Style the content, not its container: a page holds the children of #doc,
+   so a rule like "#doc p" matches nothing on it. @media screen rules are not
+   applied to the pages; they style what is around them. */
+
+@font-face {
+  font-family: "Noto Sans Math";
+  src: url("/static/fonts/NotoSansMath-Regular.woff2") format("woff2");
+  font-display: block;
+}
+
+@page {
+  size: A4;
+  margin: 20mm 18mm 22mm;
+  @top-center {
+    content: string(title);
+    font: 8.5pt/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: #777;
+  }
+  @bottom-center {
+    content: counter(page) " / " counter(pages);
+    font: 8.5pt/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: #777;
+  }
+}
+@page :first {
+  @top-center { content: none }
+}
+
+body {
+  margin: 0;
+  font: 10.5pt/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: #222;
+}
+math { font-family: "Noto Sans Math", math; }
+
+h1, h2, h3, h4, h5, h6 { font-weight: 400; color: #555; line-height: 1.2; break-after: avoid; }
+h1 { font-size: 20pt; margin: 0 0 6mm; string-set: title content(); }
+h2 { font-size: 15pt; margin: 7mm 0 3mm; }
+h3 { font-size: 12pt; margin: 5mm 0 2mm; }
+p { margin: 0 0 3mm; text-align: justify; hyphens: auto; orphans: 2; widows: 2; }
+ul, ol { margin: 0 0 3mm; padding-left: 7mm; }
+li { margin: 0 0 1mm; }
+a { color: #3d5a99; text-decoration: none; }
+img { max-width: 100%; height: auto; }
+hr { border: 0; border-top: 0.5pt solid #bbb; margin: 5mm 0; }
+pre, code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.9em; }
+pre {
+  border: 0.5pt solid #ccc; background: #f6f6f6; padding: 2mm 3mm;
+  white-space: pre-wrap; break-inside: avoid;
+}
+div.math.display { margin: 3mm 0; }
+blockquote { margin: 0 0 3mm; padding-left: 4mm; border-left: 1mm solid #ddd; color: #666; }
+table { border-collapse: collapse; width: 100%; margin-bottom: 4mm; }
+th, td { padding: 1.5mm 2mm; border-top: 0.5pt solid #ccc; text-align: left; vertical-align: top; }
+thead th { border-bottom: 1pt solid #999; }
+
+@media screen {
+  body { background: #e9ecef; }
+  .toolbar {
+    position: sticky; top: 0; z-index: 10;
+    display: flex; align-items: center; gap: 1rem;
+    padding: 0.5rem 1rem; background: #343a40; color: #fff;
+    font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  .toolbar a { color: rgba(255, 255, 255, 0.75); }
+  .toolbar a:hover { color: #fff; }
+  .toolbar button {
+    font: inherit; padding: 0.2rem 0.8rem; cursor: pointer;
+    background: transparent; color: #f8f9fa; border: 1px solid #f8f9fa; border-radius: 0.25rem;
+  }
+  .toolbar button:hover { background: #f8f9fa; color: #343a40; }
+  .toolbar .status { margin-left: auto; color: rgba(255, 255, 255, 0.6); }
+  .pagedjs_page { background: #fff; box-shadow: 0 1px 6px #0003; margin: 1.5rem auto; }
+}
+
+@media print {
+  .toolbar { display: none; }
+}
