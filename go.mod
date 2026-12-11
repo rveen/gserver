@@ -8,7 +8,7 @@ require (
 	github.com/fsnotify/fsnotify v1.10.1
 	github.com/go-ldap/ldap/v3 v3.4.15
 	github.com/rveen/electronics v0.0.0-20261105101525-c8252714aee9
-	github.com/rveen/golib v0.0.0-20261211094454-a817d4636869
+	github.com/rveen/golib v0.0.0-20261211095026-903454a85ca5
 	github.com/rveen/ogdl/v2 v2.3.0
 	github.com/rveen/pcbviewer v0.0.0-20261203181234-ebffac98b2dd
 )
