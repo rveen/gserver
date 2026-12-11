@@ -1,0 +1,13 @@
+server
+  host 127.0.0.1:80
+  timeout 60
+
+templates
+
+  document \
+    $T(_this,header)
+    $T(_this,navbar)
+    <main class="container markdown">
+    $path.content
+    </main>
+    $footer
