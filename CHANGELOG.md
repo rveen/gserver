@@ -124,6 +124,35 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   head and the page numbers at the foot, ready to print or to save as PDF
   (`static/print.css`). Folio's built files, with their provenance, are in
   `static/folio/`.
+- Repository directories (Git, SVN) with an `index.*` or `readme.*` are
+  served as on disk: an index is the page itself, and a readme gets the
+  `document_dir` template with the listing. A repository directory with an
+  `index.md` now renders with the `document` template, no longer
+  `document_dir`; `index.html` and `index.ogdl` in a repository, served as raw
+  bytes with no MIME type, now work. The page base (`R.urlbase`) stays on the
+  directory. Needs golib `a817d46` or later.
+- A link to a document section that does not exist is a 404, no longer an
+  empty page; requests in large directories resolve much faster (golib
+  `903454a`, see golib's `fn/CHANGELOG.md`).
+
+### Security
+
+- The static file handler never opens a repository path on the host. Inside
+  a Git or SVN repository a file's path is its path in the repository, and
+  the handler streamed it from disk: a file committed at `etc/passwd` served
+  the host's `/etc/passwd`. Only a file on disk under the site root is
+  streamed; repository files are read from the repository.
+- Request interceptors (`httphook`) each get their own copy of the root. They
+  got the server's shared root, and a `Get` on it from an interceptor changed
+  it for every request at once.
+
+### Fixed
+
+- The static file handler answers 404 for a missing file instead of 500, and
+  sends no error text to the client (it showed messages and, for some errors,
+  absolute paths on the server); details go to the log. Repository files
+  failed in it: the full read reused the node the first lookup had moved into
+  the repository. Needs golib `76a1537` or later.
 
 ## [3.0.1] - 2026-11-18
 
