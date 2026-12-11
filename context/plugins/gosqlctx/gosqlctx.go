@@ -3,13 +3,15 @@
 //
 // The object is a *gosql.Conns built from the `sql` section of the server
 // configuration (.conf/config.ogdl): named connection pools, opened on first
-// use and shared by all requests. Templates name the connection in each call
+// use and shared by all requests. Templates reach a connection by its name
 // and pass values as arguments for the ? placeholders:
 //
-//	$(q=sql.Query2("mahle", "select * from T where Code = ?", R.code))
-//	$sql.Exec("mahle", R)
+//	$(q=sql.mahle.Rows("select * from T where Code like ?", R.code))
+//	$if(q.n) $for(p,q.rows) $esc(p.Code) $end $end
+//	$(p=sql.mahle.Row("select * from T where Code = ?", R.code))
+//	$sql.mahle.Exec("update T set Note = ? where Code = ?", R.note, R.code)
 //
-// See gosql.Conns for the configuration and for what Exec accepts.
+// Exec needs `write` in the connection's configuration. See gosql.Conns.
 package gosqlctx
 
 import (

@@ -135,6 +135,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   empty page; requests in large directories resolve much faster (golib
   `903454a`, see golib's `fn/CHANGELOG.md`).
 
+- `$sql` (gosqlctx, golib `443d7fa`): a connection is a member,
+  `$sql.mahle.Rows(q, ...)`, `.Row`, `.Value`, `.Exec`; `Rows` gives
+  `columns`, `n` and `rows`.
+  `Exec` runs the template's statement with the request's values as
+  arguments, on a connection with `write`, instead of building one from the
+  request. `$sql.Query2("mahle", ...)` and the other forms that name the
+  connection as an argument still work, deprecated. See golib's
+  `gosql/TODO.md`.
+
 ### Security
 
 - The static file handler never opens a repository path on the host. Inside
@@ -152,6 +161,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   user, until a reload, and concurrent requests raced on it. The request
   context now gets a deep copy of the server context (the data values are
   shared); about 1 µs a request for the intranet's context.
+- Markdown documents (files in repositories among them) no longer evaluate
+  template expressions with the request context, `$sql` among them:
+  golib's `.var` is disabled (golib `a5ad578`).
 
 ### Fixed
 

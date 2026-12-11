@@ -57,6 +57,8 @@ github.com/rveen/electronics v0.0.0-20261105101525-c8252714aee9 h1:1wsU1f1JjK5wX
 github.com/rveen/electronics v0.0.0-20261105101525-c8252714aee9/go.mod h1:uTul/RCJsio4xAu79YH0JXq9qtlHk7f33D4YMVqsfXg=
 github.com/rveen/golib v0.0.0-20261211095026-903454a85ca5 h1:lALoGTxGqDdyRtR9GKtbNz77HDzldiDkYjRy0WTvUZM=
 github.com/rveen/golib v0.0.0-20261211095026-903454a85ca5/go.mod h1:pRbjmpXC+1IgwKwNb9hicTI1dAyTc+JpPrjqjO0afpI=
+github.com/rveen/golib v0.0.0-20261211173601-443d7fa9bc05 h1:14/rNu5YIDngnLSNpiQYadmMC7NQ1t10c5hCfiLlSzE=
+github.com/rveen/golib v0.0.0-20261211173601-443d7fa9bc05/go.mod h1:TD7cV8dT24kRkIJAoYF73hYDPIGbYJ+Cp58NpDs03IE=
 github.com/rveen/margaid v0.0.0-20260526073250-2471c92c43ba h1:sREJeU9WZxNg45DtCym6EyHpwhwLd5WoR/2CpGtmceg=
 github.com/rveen/margaid v0.0.0-20260526073250-2471c92c43ba/go.mod h1:Y253vQ9CxwJtA92o/LG/G0RuCoPjYnaGth/zlQ4rcfU=
 github.com/rveen/ogdl/v2 v2.3.0 h1:75e+bveNS+d/HfcVwCAVfoxC9a3tVa7c5r51yFq/lNI=

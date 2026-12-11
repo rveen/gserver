@@ -96,30 +96,36 @@ sql
     driver gosqlctxfake
     dsn "mahle-dsn"
     write
-      PartNotes
 `
 
 func TestTemplateCalls(t *testing.T) {
 	// Variadic arguments built with string concatenation, as in cdb's search.
 	got := render(t, cfg, "q \"O'Brien\"\n",
-		`$(q=sql.Query2("mahle", "select ?, ?", "%"+R.q+"%", R.q))$for(c,q.rows)$c.db:$c.args$end`)
-	if got != "mahle-dsn:%O'Brien%|O'Brien" {
+		`$(q=sql.mahle.Rows("select ?, ?", "%"+R.q+"%", R.q))$q.n $for(c,q.rows)$c.db:$c.args$end`)
+	if got != "1 mahle-dsn:%O'Brien%|O'Brien" {
+		t.Errorf("Rows from template = %q", got)
+	}
+
+	// The deprecated form still works.
+	got = render(t, cfg, "q x\n",
+		`$(q=sql.Query2("mahle", "select ?", R.q))$for(c,q.rows)$c.args$end`)
+	if got != "x" {
 		t.Errorf("Query2 from template = %q", got)
 	}
 
 	// A code that looks like a number keeps its leading zero.
 	got = render(t, cfg, "code 0153463A00\n",
-		`$(q=sql.Query2("mahle", "select ?", R.code))$q.rows[0].args`)
+		`$(p=sql.mahle.Row("select ?", R.code))$p.args`)
 	if got != "0153463A00" {
 		t.Errorf("code argument = %q", got)
 	}
 
-	// Exec with the request data.
-	render(t, cfg, "f insert\ntb PartNotes\nobj\n  code C-1\n  text \"it's ok\"\n",
-		`$sql.Exec("mahle", R)`)
+	// Exec: the template's statement, the request's values as arguments.
+	render(t, cfg, "code C-1\ntext \"it's ok\"\n",
+		`$sql.mahle.Exec("insert into PartNotes (code, text) values (?, ?)", R.code, R.text)`)
 	execMu.Lock()
 	defer execMu.Unlock()
-	if lastExec != "INSERT INTO \"PartNotes\" (\"code\", \"text\") VALUES (?, ?) [\"C-1\" \"it's ok\"]" {
+	if lastExec != "insert into PartNotes (code, text) values (?, ?) [\"C-1\" \"it's ok\"]" {
 		t.Errorf("Exec from template: %s", lastExec)
 	}
 }
