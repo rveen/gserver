@@ -176,7 +176,6 @@ item is fixed and removed, so they can be referred to.
 - **T3.** Any line starting with `|` starts a table, even without a
   separator line (standard: then it is a paragraph); without one the
   first row is not a header.
-- **T4.** An escaped pipe (`\|`) in a cell is not supported.
 - **T5.** `||` at the start of the header makes the first column a header
   column (extension).
 
@@ -211,6 +210,13 @@ item is fixed and removed, so they can be referred to.
 - **X5.** `___?` and `_ok_?` are a text input and a submit button.
 - **X6.** A link whose text is `-implements` or `-tests` is replaced by
   icons.
+- **X7.** Dollars delimit math, as in Pandoc: `$…$` inline, `$$…$$`
+  display, and a formula between `$$` lines is a block of its own.
+  Markdown does not apply inside a formula. The page gets the TeX between
+  `\(` `\)` or `\[` `\]`, for a script such as Temml to typeset. A dollar
+  is text when a space follows the opening one or comes before the closing
+  one, or a digit follows the closing one (`$20 and $30`); otherwise
+  write `\$`.
 
 ### Not supported
 
