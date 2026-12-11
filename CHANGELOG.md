@@ -110,6 +110,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   formula, so write the first as `\$`.
   In table cells a `|` inside a formula, and an escaped `\|`, no longer end
   the cell.
+- `webapps/math`: the basic example site with math. `static/math.js` turns
+  `\( \)`, `\[ \]` and the AMS environments into MathML with Temml 0.13.5,
+  as Folio's TeX front end does (equations numbered beside the formula,
+  `\label`, `\eqref`, page-wide `\newcommand`), with Noto Sans Math served
+  from the site. `math.htm` and the Math section of `markdown.md` are the
+  samples.
 
 ## [3.0.1] - 2026-11-18
 
