@@ -76,8 +76,13 @@ func (srv *Server) dynamicHandler(host bool, fs *fn.FNode) http.HandlerFunc {
 			// blank-imported adapter packages in main.go, e.g. Altium->KiCad
 			// conversion). Run before normal file resolution; the first one to
 			// handle the request ends processing.
+			//
+			// Each gets its own copy of the root: srv.Root is shared by all
+			// requests, and a Get on it from an interceptor would change it
+			// for every other request at once.
 			for _, h := range httphook.All() {
-				if h(srv.Root, w, rh, r.Path) {
+				root := *srv.Root
+				if h(&root, w, rh, r.Path) {
 					log.Printf("DynHandler END (interceptor) %d us\n", time.Now().UnixMicro()-t)
 					return
 				}

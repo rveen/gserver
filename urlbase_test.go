@@ -28,7 +28,13 @@ func TestURLBase(t *testing.T) {
 		{"svn file", "/repo/trunk/file.md", "/repo/trunk/file.md", fn.FNode{Root: "/srv/repo", Path: "/trunk/file.md", Type: "document"}, "/repo/trunk/"},
 		{"svn dir", "/repo/trunk/", "/repo/trunk", fn.FNode{Root: "/srv/repo", Path: "/trunk", Type: "dir"}, "/repo/trunk/"},
 		{"svn dir no slash", "/repo/trunk", "/repo/trunk", fn.FNode{Root: "/srv/repo", Path: "/trunk", Type: "dir"}, "/repo/trunk/"},
-		// SVN directory with a readme.*: typed document_dir, Path stays the directory.
+		// Repository directory with a readme.* or index.*: the node is that file.
+		{"repo readme dir", "/repo/trunk/methods", "/repo/trunk/methods", fn.FNode{Root: "/srv/repo", Path: "/methods/README.md", Type: "document"}, "/repo/trunk/methods/"},
+		{"repo readme dir slash", "/repo/trunk/methods/", "/repo/trunk/methods", fn.FNode{Root: "/srv/repo", Path: "/methods/README.md", Type: "document"}, "/repo/trunk/methods/"},
+		{"repo index dir at rev", "/repo/trunk/methods@42", "/repo/trunk/methods@42", fn.FNode{Root: "/srv/repo", Path: "/methods/index.html", Type: "file"}, "/repo/trunk/methods@42/"},
+		{"repo readme itself", "/repo/trunk/methods/README.md", "/repo/trunk/methods/README.md", fn.FNode{Root: "/srv/repo", Path: "/methods/README.md", Type: "document"}, "/repo/trunk/methods/"},
+		{"repo readme itself at rev", "/repo/trunk/methods/README.md@42", "/repo/trunk/methods/README.md@42", fn.FNode{Root: "/srv/repo", Path: "/methods/README.md", Type: "document"}, "/repo/trunk/methods/"},
+		// Older fn: SVN directory with a readme.* typed document_dir, Path the directory.
 		{"svn readme dir", "/repo/trunk/methods", "/repo/trunk/methods", fn.FNode{Root: "/srv/repo", Path: "/methods", Type: "document_dir"}, "/repo/trunk/methods/"},
 		{"svn readme dir slash", "/repo/trunk/methods/", "/repo/trunk/methods", fn.FNode{Root: "/srv/repo", Path: "/methods", Type: "document_dir"}, "/repo/trunk/methods/"},
 	}

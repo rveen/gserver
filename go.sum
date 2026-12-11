@@ -55,8 +55,8 @@ github.com/pmezard/go-difflib v1.0.0 h1:4DBwDE0NGyQoBHbLQYPwSUPoCMWR5BEzIk/f1lZb
 github.com/pmezard/go-difflib v1.0.0/go.mod h1:iKH77koFhYxTK1pcRnkKkqfTogsbg7gZNVY4sRDYZ/4=
 github.com/rveen/electronics v0.0.0-20261105101525-c8252714aee9 h1:1wsU1f1JjK5wXqnvp6ODfacJxigGSzUnezw4+ZLt8Mc=
 github.com/rveen/electronics v0.0.0-20261105101525-c8252714aee9/go.mod h1:uTul/RCJsio4xAu79YH0JXq9qtlHk7f33D4YMVqsfXg=
-github.com/rveen/golib v0.0.0-20261211093227-76a15371044d h1:/iajXfxVokX/5nFgHcrTejufV+g1Ka2E6gggLr0vMhA=
-github.com/rveen/golib v0.0.0-20261211093227-76a15371044d/go.mod h1:pRbjmpXC+1IgwKwNb9hicTI1dAyTc+JpPrjqjO0afpI=
+github.com/rveen/golib v0.0.0-20261211094454-a817d4636869 h1:4zCT/3H16OiyKlVX+gHtMxB56vV2fc1likitTjl7xNc=
+github.com/rveen/golib v0.0.0-20261211094454-a817d4636869/go.mod h1:pRbjmpXC+1IgwKwNb9hicTI1dAyTc+JpPrjqjO0afpI=
 github.com/rveen/margaid v0.0.0-20260526073250-2471c92c43ba h1:sREJeU9WZxNg45DtCym6EyHpwhwLd5WoR/2CpGtmceg=
 github.com/rveen/margaid v0.0.0-20260526073250-2471c92c43ba/go.mod h1:Y253vQ9CxwJtA92o/LG/G0RuCoPjYnaGth/zlQ4rcfU=
 github.com/rveen/ogdl/v2 v2.3.0 h1:75e+bveNS+d/HfcVwCAVfoxC9a3tVa7c5r51yFq/lNI=
