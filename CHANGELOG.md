@@ -135,14 +135,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   empty page; requests in large directories resolve much faster (golib
   `903454a`, see golib's `fn/CHANGELOG.md`).
 
-- `$sql` (gosqlctx, golib `443d7fa`): a connection is a member,
+- `$sql` (gosqlctx, golib `443d7fa`, `6a54688`): a connection is a member,
   `$sql.mahle.Rows(q, ...)`, `.Row`, `.Value`, `.Exec`; `Rows` gives
   `columns`, `n` and `rows`.
   `Exec` runs the template's statement with the request's values as
   arguments, on a connection with `write`, instead of building one from the
-  request. `$sql.Query2("mahle", ...)` and the other forms that name the
-  connection as an argument still work, deprecated. See golib's
-  `gosql/TODO.md`.
+  request. The forms that named the connection as an argument
+  (`$sql.Query2("mahle", ...)`, `Query1`, `Query`, `$sql.Exec("mahle",
+  ...)`) are removed. See golib's `gosql/TODO.md`.
 
 ### Security
 

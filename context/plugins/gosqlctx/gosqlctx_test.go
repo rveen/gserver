@@ -106,13 +106,6 @@ func TestTemplateCalls(t *testing.T) {
 		t.Errorf("Rows from template = %q", got)
 	}
 
-	// The deprecated form still works.
-	got = render(t, cfg, "q x\n",
-		`$(q=sql.Query2("mahle", "select ?", R.q))$for(c,q.rows)$c.args$end`)
-	if got != "x" {
-		t.Errorf("Query2 from template = %q", got)
-	}
-
 	// A code that looks like a number keeps its leading zero.
 	got = render(t, cfg, "code 0153463A00\n",
 		`$(p=sql.mahle.Row("select ?", R.code))$p.args`)
