@@ -145,6 +145,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Request interceptors (`httphook`) each get their own copy of the root. They
   got the server's shared root, and a `Get` on it from an interceptor changed
   it for every request at once.
+- A template's assignments below a shared context entry stay in its request.
+  The request context copied only the top level of the server context, so
+  `$(brand.name=user)` (or an assignment through a loop variable over a
+  shared list) changed the server context for every later request, of every
+  user, until a reload, and concurrent requests raced on it. The request
+  context now gets a deep copy of the server context (the data values are
+  shared); about 1 µs a request for the intranet's context.
 
 ### Fixed
 

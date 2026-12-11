@@ -34,13 +34,18 @@ func (sc *SessionContext) Create(key string) *ogdl.Node { return sc.local.Create
 
 // Graph builds a merged *ogdl.Graph for the template engine.
 // Local nodes come first so they shadow parent entries of the same name.
-// Parent entries are wrapped in shell nodes so writes during template processing
-// cannot reach the shared srv.Context.
+// Parent entries are deep copies, so that writes during template processing
+// cannot reach the shared srv.Context: an assignment such as
+// $(brand.name=user) changes the copy of this request only. (A copy of the
+// top level alone left the nodes below it shared, so that such an assignment
+// showed in every later request, of every user, until a reload.) The data
+// values are shared: scalars, and host values such as $sql that are meant to
+// be shared.
 func (sc *SessionContext) Graph() *ogdl.Node {
 	merged := ogdl.New(nil)
 	merged.AddNodes(sc.local)
 	for _, n := range sc.Parent.Out {
-		merged.Out = append(merged.Out, &ogdl.Node{Data: n.Data, Out: n.Out})
+		merged.Out = append(merged.Out, n.Clone())
 	}
 	return merged
 }
