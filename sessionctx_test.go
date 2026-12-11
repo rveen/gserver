@@ -1,6 +1,7 @@
 package gserver
 
 import (
+	"context"
 	"os"
 	"sync"
 	"testing"
@@ -77,4 +78,56 @@ func BenchmarkGraph(b *testing.B) {
 	for i := 0; i < b.N; i++ {
 		sc.Graph()
 	}
+}
+
+// binder is a ContextBinder that records the context it is bound to.
+type binder struct{ ctx context.Context }
+
+func (b *binder) WithContext(ctx context.Context) any { return &binder{ctx: ctx} }
+
+// Graph binds the ContextBinder values of its copy to the request's context,
+// at any depth, and leaves the server context's values as they are.
+func TestGraphBindsContext(t *testing.T) {
+	shared := &binder{}
+	parent := ogdl.New(nil)
+	parent.Set("sql", shared)
+	parent.Set("deep.sql", shared)
+	parent.Set("plain", "x")
+
+	type key struct{}
+	ctx := context.WithValue(context.Background(), key{}, "request")
+	sc := newSessionContext(parent)
+	sc.Ctx = ctx
+	g := sc.Graph()
+
+	for _, path := range [][]string{{"sql"}, {"deep", "sql"}} {
+		b, ok := value(g, path...).(*binder)
+		if !ok || b == shared || b.ctx != ctx {
+			t.Errorf("%v: not bound to the request: %#v", path, value(g, path...))
+		}
+		if value(parent, path...) != shared {
+			t.Errorf("%v: the server context's value changed", path)
+		}
+	}
+	if g.Node("plain").String() != "x" {
+		t.Error("plain value changed")
+	}
+
+	// Without a request context nothing is bound.
+	if value(newSessionContext(parent).Graph(), "sql") != shared {
+		t.Error("bound without a context")
+	}
+}
+
+// value is the data of the first child of the node at names, below g.
+func value(g *ogdl.Node, names ...string) any {
+	for _, n := range names {
+		if g = g.Node(n); g == nil {
+			return nil
+		}
+	}
+	if len(g.Out) == 0 {
+		return nil
+	}
+	return g.Out[0].Data
 }

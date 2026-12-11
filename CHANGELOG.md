@@ -143,6 +143,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   request. The forms that named the connection as an argument
   (`$sql.Query2("mahle", ...)`, `Query1`, `Query`, `$sql.Exec("mahle",
   ...)`) are removed. See golib's `gosql/TODO.md`.
+- A template's `$sql` queries end when the client goes away, not only at
+  their timeout: each request's copy of the server context binds every
+  value that has `WithContext(context.Context) any` (`ContextBinder`) to the
+  request's context, and golib's gosql.Conns has it. `Exec` runs to its
+  end.
 
 ### Security
 

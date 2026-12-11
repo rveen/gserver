@@ -89,6 +89,7 @@ func getSession(r *http.Request, w http.ResponseWriter, host bool, srv *Server) 
 	}
 
 	sc := newSessionContext(parent)
+	sc.Ctx = r.Context()
 
 	// ensure returns the stored session, creating and registering it on first
 	// use. Only ever called once an authenticated user is known, so that an

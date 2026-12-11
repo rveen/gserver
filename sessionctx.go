@@ -1,13 +1,27 @@
 package gserver
 
-import "github.com/rveen/ogdl/v2"
+import (
+	"context"
+
+	"github.com/rveen/ogdl/v2"
+)
+
+// ContextBinder is a context value that can be bound to a request: Graph
+// puts WithContext(the request's context) in its place in the request's copy
+// of the server context, so that the value can stop its work when the client
+// goes away. golib's gosql.Conns ($sql) is one: its queries end with the
+// request.
+type ContextBinder interface {
+	WithContext(ctx context.Context) any
+}
 
 // SessionContext is a lightweight per-request overlay over the server's read-only
 // context. Only session-specific values (user, userACL, R.*) are stored locally;
 // everything else resolves from Parent without copying.
 type SessionContext struct {
 	local  *ogdl.Node
-	Parent *ogdl.Node // points to srv.Context or a host context; never written
+	Parent *ogdl.Node      // points to srv.Context or a host context; never written
+	Ctx    context.Context // the request's context, for ContextBinder values; may be nil
 }
 
 func newSessionContext(parent *ogdl.Node) *SessionContext {
@@ -40,12 +54,28 @@ func (sc *SessionContext) Create(key string) *ogdl.Node { return sc.local.Create
 // top level alone left the nodes below it shared, so that such an assignment
 // showed in every later request, of every user, until a reload.) The data
 // values are shared: scalars, and host values such as $sql that are meant to
-// be shared.
+// be shared, except that a ContextBinder is bound to sc.Ctx.
 func (sc *SessionContext) Graph() *ogdl.Node {
 	merged := ogdl.New(nil)
 	merged.AddNodes(sc.local)
 	for _, n := range sc.Parent.Out {
-		merged.Out = append(merged.Out, n.Clone())
+		merged.Out = append(merged.Out, cloneBound(n, sc.Ctx))
 	}
 	return merged
+}
+
+// cloneBound is ogdl's Node.Clone, with each ContextBinder value replaced by
+// its WithContext(ctx) when ctx is not nil.
+func cloneBound(n *ogdl.Node, ctx context.Context) *ogdl.Node {
+	c := &ogdl.Node{Data: n.Data}
+	if b, ok := n.Data.(ContextBinder); ok && ctx != nil {
+		c.Data = b.WithContext(ctx)
+	}
+	if len(n.Out) > 0 {
+		c.Out = make([]*ogdl.Node, len(n.Out))
+		for i, m := range n.Out {
+			c.Out[i] = cloneBound(m, ctx)
+		}
+	}
+	return c
 }
