@@ -7,6 +7,7 @@ import (
 	"mime"
 	"net/http"
 	"net/url"
+	"path"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -307,19 +308,35 @@ func urlBase(urlPath, reqPath string, f *fn.FNode) string {
 		}
 	}
 
-	// The node path cannot be mapped onto the URL (an SVN node): take the
-	// URL's own directory.
+	// The node path cannot be mapped onto the URL (a Git or SVN node): take
+	// the URL's own directory.
+	//
+	// A repository directory with an index.* or readme.* resolves to that
+	// file, as on disk: the URL then names the directory, unless its last
+	// segment is the file itself (with or without an @revision).
+	if len(urlSegs) > 0 && isIndexName(path.Base(f.Path)) {
+		last, _, _ := strings.Cut(urlSegs[len(urlSegs)-1], "@")
+		if !strings.EqualFold(last, path.Base(f.Path)) {
+			return joinBase(urlSegs)
+		}
+	}
 	if isDirType(f.Type) || strings.HasSuffix(urlPath, "/") || len(urlSegs) == 0 {
 		return joinBase(urlSegs)
 	}
 	return joinBase(urlSegs[:len(urlSegs)-1])
 }
 
-// isDirType reports whether a node of type t is a directory. An SVN directory
-// with a readme.* or index.* is typed after that file with "_dir" appended
-// (document_dir, data_dir) and keeps the directory's path.
+// isDirType reports whether a node of type t is a directory. Older fn typed
+// a repository directory with an index "<type>_dir" (document_dir, data_dir)
+// on the directory's path; fn now resolves it to the index file, as on disk.
 func isDirType(t string) bool {
 	return t == "dir" || strings.HasSuffix(t, "_dir")
+}
+
+// isIndexName reports whether name is a directory's index.* or readme.*.
+func isIndexName(name string) bool {
+	name = strings.ToLower(name)
+	return strings.HasPrefix(name, "index.") || strings.HasPrefix(name, "readme.")
 }
 
 func joinBase(segs []string) string {
@@ -372,9 +389,9 @@ func (r *Request) Process(srv *Server) error {
 			tp := r.HttpRequest.FormValue("t")
 			if tp == "" {
 				if strings.HasSuffix(strings.ToLower(r.File.Path), "readme.md") {
-					// On a plain file system a directory with a readme comes
-					// back as a 'document' at .../readme.md; it still needs
-					// its listing, as SVN directories get with document_dir.
+					// A directory with a readme comes back as a 'document' at
+					// .../readme.md, on disk and in repositories alike; it
+					// still needs its listing: the document_dir template.
 					tp = "document_dir"
 				} else {
 					tp = r.File.Type
