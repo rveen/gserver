@@ -1,0 +1,54 @@
+title "Web example for Gserver, with math"
+
+header \
+  <!DOCTYPE html>
+  <html lang="en">
+  <head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="/static/temml/temml.css">
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/site.js" defer></script>
+  <script src="/static/temml/temml.min.js" defer></script>
+  <script src="/static/math.js" defer></script>
+  <title>$title</title>
+  </head>
+  <body>
+
+navbar \
+  <nav class="navbar">
+  <a class="brand" href="/">Gserver</a>
+  <button class="toggler" type="button" aria-controls="navmenu" aria-expanded="false" aria-label="Toggle navigation"><span></span></button>
+  <div class="menu" id="navmenu">
+  <ul class="nav">
+  <li><a href="/">Home</a></li>
+  <li><a href="/markdown.md">Markdown</a></li>
+  <li><a href="/math.htm">Math</a></li>
+  <li><a class="disabled">Disabled</a></li>
+  <li class="dropdown">
+  <a href="#" class="dropdown-toggle" aria-haspopup="true" aria-expanded="false">Dropdown</a>
+  <div class="dropdown-menu">
+  <a href="#">Action</a>
+  <a href="#">Another action</a>
+  <a href="#">Something else here</a>
+  </div>
+  </li>
+  </ul>
+  $if(user=="" || user=="nobody")
+  <form class="login" method="post" action="/">
+  <input type="text" name="User" placeholder="User" aria-label="User">
+  <input type="password" name="Password" placeholder="Password" aria-label="Password">
+  <input class="btn" type="submit" name="Login" value="Login">
+  </form>
+  $else
+  <form class="login" method="post" action="/">
+  <span class="user">$user</span>
+  <input class="btn" type="submit" name="Logout" value="Logout">
+  </form>
+  $end
+  </div>
+  </nav>
+
+footer \
+  </body>
+  </html>

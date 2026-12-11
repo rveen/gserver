@@ -1,0 +1,27 @@
+$T(_this,header)
+$T(_this,navbar)
+
+<main class="container">
+<h1>Chapter 1</h1>
+<p>
+Curabitur tempor, turpis at gravida consectetur, elit ex rutrum ex, at facilisis arcu turpis at metus. Praesent rutrum vehicula laoreet. Duis vitae rhoncus justo. Integer rhoncus ante eget ipsum dictum sodales. Interdum et malesuada fames ac ante ipsum primis in faucibus. Duis ornare eleifend commodo. Aliquam maximus sit amet lorem vitae mollis.
+</p>
+<p>
+See also the <a href="/markdown.md">Markdown sample</a>, rendered through the
+<code>document</code> template in <code>.conf/config.ogdl</code>, and the
+<a href="/math.htm">math sample</a>: formulas written in LaTeX, shown as
+MathML by Temml.
+</p>
+
+<h2>Request</h2>
+<pre>
+$R
+</pre>
+
+<form action="/">
+<label for="q">Search</label>
+<input id="q" name="q" value="$R.q">
+</form>
+</main>
+
+$footer

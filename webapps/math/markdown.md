@@ -129,6 +129,46 @@ is at:
 
 .var R.url
 
+### Math
+
+Formulas are written in TeX between dollars, as in Pandoc, and shown by
+Temml (see the [math sample](/math.htm) for what it does): $e^{i\pi} + 1 = 0$
+inline, and display math between `$$` lines:
+
+$$
+\int_{-\infty}^{\infty} e^{-x^2}\,dx = \sqrt{\pi}
+$$
+
+Markdown does not apply inside a formula, so $a_1 + a_2$ and
+$x * y * z$ are not italics, and a line of a formula may start with `+`,
+`-` or `>` without becoming a list or a quote:
+
+$$
+S_n = a_1 + a_2
++ \cdots
++ a_n
+$$
+
+Numbered equations and references work as in HTML pages:
+
+$$
+\begin{equation}\label{eq:energy}
+E = mc^2
+\end{equation}
+$$
+
+Equation \eqref{eq:energy} is numbered. In a table cell a `|` inside a
+formula does not end the cell:
+
+| Norm | Formula |
+|------|---------|
+| absolute value | $|x|$ |
+| Euclidean | $\|x\|_2 = \sqrt{x_1^2 + x_2^2}$ |
+
+Prices such as $20 and $30 stay text.
+
+A dollar that would open a formula is written `\$`: \$x$ is text.
+
 ## Differences with standard Markdown
 
 What still differs, to be worked on. The codes stay the same when an
@@ -176,7 +216,6 @@ item is fixed and removed, so they can be referred to.
 - **T3.** Any line starting with `|` starts a table, even without a
   separator line (standard: then it is a paragraph); without one the
   first row is not a header.
-- **T4.** An escaped pipe (`\|`) in a cell is not supported.
 - **T5.** `||` at the start of the header makes the first column a header
   column (extension).
 
@@ -211,6 +250,13 @@ item is fixed and removed, so they can be referred to.
 - **X5.** `___?` and `_ok_?` are a text input and a submit button.
 - **X6.** A link whose text is `-implements` or `-tests` is replaced by
   icons.
+- **X7.** Dollars delimit math, as in Pandoc: `$…$` inline, `$$…$$`
+  display, and a formula between `$$` lines is a block of its own.
+  Markdown does not apply inside a formula. The page gets the TeX between
+  `\(` `\)` or `\[` `\]`, for a script such as Temml to typeset. A dollar
+  is text when a space follows the opening one or comes before the closing
+  one, or a digit follows the closing one (`$20 and $30`); otherwise
+  write `\$`.
 
 ### Not supported
 

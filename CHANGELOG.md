@@ -94,6 +94,29 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   - Two trailing spaces or a trailing `\` make a line break, and `\` before
     punctuation makes it literal (`\*` is a `*`).
 
+- **Math in Markdown pages** (golib `document`). Formulas are written in TeX
+  between dollars, as in Pandoc: `$…$` inline, `$$…$$` display, and a
+  formula between `$$` lines is a block of its own, whose lines are not
+  Markdown (one may start with `+`, `-` or `>`). Emphasis, links and escapes
+  are not looked for inside, so `$a_1$` and `$x*y$` keep their `_` and `*`.
+  The page gets the TeX between `\(` `\)` or `\[` `\]`, in
+  `<span class="math inline">`, `<span class="math display">` or
+  `<div class="math display">`, for a script such as Temml or MathJax to
+  typeset. Markdown pages are not OGDL templates, so `$` means nothing else
+  there; in templates the delimiters stay `\( \)` and `\[ \]`.
+  What existing pages may need: a `$` is still text when a space follows the
+  opening one or comes before the closing one, or a digit follows the closing
+  one (`$20 and $30`); other pairs of dollars in a paragraph now make a
+  formula, so write the first as `\$`.
+  In table cells a `|` inside a formula, and an escaped `\|`, no longer end
+  the cell.
+- `webapps/math`: the basic example site with math. `static/math.js` turns
+  `\( \)`, `\[ \]` and the AMS environments into MathML with Temml 0.13.5,
+  as Folio's TeX front end does (equations numbered beside the formula,
+  `\label`, `\eqref`, page-wide `\newcommand`), with Noto Sans Math served
+  from the site. `math.htm` and the Math section of `markdown.md` are the
+  samples.
+
 ## [3.0.1] - 2026-11-18
 
 ### Fixed
